@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d410135ebb74bdc8856b4355cf7793, type: 3}
+  m_Name: Level_16
+  m_EditorClassIdentifier: 
+  difficulty_Type: 2
+  _levelNumber: 16
+  _levelTitle: MYSTERY VAULT
+  _maxTrackCapacity: 5
+  _columns:
+  - _cars: 07000000070000000400000007000000
+  - _cars: 04000000040000000600000004000000
+  - _cars: 0600000006000000050000000600000002000000
+  - _cars: 0500000005000000020000000500000007000000
+  - _cars: 020000000200000002000000
+  _queueLanes:
+  - _cars: 0700000004000000
+  - _cars: 0600000005000000
+  _links:
+  - _laneA: 0
+    _rowA: 0
+    _laneB: 0
+    _rowB: 1
+  - _laneA: 1
+    _rowA: 0
+    _laneB: 1
+    _rowB: 1
+  _mysteryColumns:
+  - _laneIndex: 0
+    _rowIndex: 2
+  - _laneIndex: 1
+    _rowIndex: 2
+  - _laneIndex: 2
+    _rowIndex: 2
+  - _laneIndex: 3
+    _rowIndex: 2
+  _mysteryQueue:
+  - _laneIndex: 0
+    _rowIndex: 1
+  - _laneIndex: 1
+    _rowIndex: 1

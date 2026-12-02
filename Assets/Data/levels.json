@@ -1,0 +1,657 @@
+{
+  "levels": [
+    {
+      "title": "TAP TO SEND",
+      "maxTrack": 5,
+      "columns": [
+        ["blue", "blue", "blue", "blue"],
+        ["pink", "pink", "pink", "pink"],
+        ["green", "green", "green", "green"]
+      ],
+      "queue": [
+        ["pink"],
+        ["blue"],
+        ["green"]
+      ],
+      "links": [],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "SORT BY COLOR",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "pink", "pink"],
+        ["yellow", "yellow", "yellow", "yellow"],
+        ["cyan", "cyan", "cyan", "cyan"],
+        ["green", "green", "green", "green"],
+        ["blue", "blue", "blue", "blue"]
+      ],
+      "queue": [
+        ["pink", "cyan"],
+        ["yellow"],
+        ["green"],
+        ["blue"]
+      ],
+      "links": [],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "CHAIN REACTION!",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "pink", "pink", "blue"],
+        ["blue", "blue", "blue", "green", "orange"],
+        ["green", "green", "green", "green", "orange"],
+        ["orange", "orange", "orange"]
+      ],
+      "queue": [
+        ["pink"],
+        ["blue"]
+      ],
+      "links": [],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "DOMINO PUSH",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "red", "red", "yellow", "purple"],
+        ["yellow", "yellow", "purple", "cyan", "red"],
+        ["purple", "purple", "cyan", "cyan", "yellow"],
+        ["cyan"]
+      ],
+      "queue": [
+        ["yellow", "red"],
+        ["cyan", "purple"]
+      ],
+      "links": [],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "LINKED CARS",
+      "maxTrack": 5,
+      "columns": [
+        ["purple", "purple", "purple", "red", "yellow"],
+        ["red", "red", "red", "yellow", "blue"],
+        ["yellow", "yellow", "blue"],
+        ["blue", "blue"]
+      ],
+      "queue": [
+        ["purple", "red"],
+        ["purple", "yellow"],
+        ["blue"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [1, 1]]
+      ],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "MOVE LINKED CARS",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "green", "red", "yellow", "red"],
+        ["blue", "green", "blue", "yellow", "blue"],
+        ["purple", "green", "purple", "yellow", "purple"]
+      ],
+      "queue": [
+        ["red", "green", "blue", "yellow"],
+        ["purple", "red", "yellow"],
+        ["purple", "blue", "green"]
+      ],
+      "links": [
+        [[1, 0], [2, 0]],
+        [[0, 0], [1, 1]]
+      ],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "RUSH HOUR",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "pink", "red", "green"],
+        ["orange", "red", "green", "orange", "pink"],
+        ["blue", "purple", "orange", "pink", "blue"],
+        ["green", "red", "orange", "purple", "green"]
+      ],
+      "queue": [
+        ["blue", "purple", "red"],
+        ["orange", "blue", "purple"],
+        ["green", "blue"],
+        ["red", "purple"]
+      ],
+      "links": [],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "DOUBLE TROUBLE",
+      "maxTrack": 5,
+      "columns": [
+        ["cyan", "cyan", "cyan", "cyan", "blue"],
+        ["pink", "pink", "pink", "pink", "blue"],
+        ["orange", "orange", "orange", "orange", "blue"],
+        ["green", "green", "green", "green", "blue"]
+      ],
+      "queue": [
+        ["cyan", "blue"],
+        ["pink"],
+        ["orange", "green"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]]
+      ],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "RAINBOW CONVEYOR",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "yellow", "red", "cyan", "red"],
+        ["blue", "cyan", "blue", "yellow", "blue"],
+        ["purple", "yellow", "purple", "cyan", "purple"],
+        ["green", "cyan", "green", "yellow", "green"],
+        ["yellow", "cyan"]
+      ],
+      "queue": [
+        ["red", "blue"],
+        ["red", "purple"],
+        ["blue", "green"],
+        ["purple", "green"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [0, 1]],
+        [[3, 0], [1, 1]],
+        [[2, 1], [3, 1]]
+      ],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "GRAND MASTER JAM",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "orange", "pink", "blue", "pink"],
+        ["yellow", "blue", "yellow", "orange", "yellow"],
+        ["purple", "orange", "purple", "blue", "purple"],
+        ["cyan", "blue", "cyan", "orange", "cyan"],
+        ["green", "green", "green", "blue", "green"]
+      ],
+      "queue": [
+        ["pink", "yellow"],
+        ["purple", "cyan"],
+        ["yellow", "cyan"],
+        ["purple", "orange"],
+        ["pink", "green"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [2, 0]],
+        [[1, 1], [3, 0]],
+        [[2, 1], [4, 0]],
+        [[3, 1], [4, 1]]
+      ],
+      "mysteryCols": [],
+      "mysteryQueue": []
+    },
+    {
+      "title": "MYSTERY CARS!",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "red", "red", "blue", "green"],
+        ["blue", "blue", "blue", "green", "yellow"],
+        ["green", "green", "green", "yellow", "red"],
+        ["yellow", "yellow", "yellow"]
+      ],
+      "queue": [
+        ["red"],
+        ["blue"]
+      ],
+      "links": [],
+      "mysteryCols": [[0, 4], [1, 4]],
+      "mysteryQueue": [[0, 0], [1, 0]]
+    },
+    {
+      "title": "HIDDEN SURPRISE",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "pink", "pink", "cyan"],
+        ["cyan", "cyan", "cyan", "orange", "purple"],
+        ["orange", "orange", "orange", "orange", "purple"],
+        ["purple", "purple", "purple", "green", "green"],
+        ["green", "green", "green"]
+      ],
+      "queue": [
+        ["pink"],
+        ["cyan"]
+      ],
+      "links": [],
+      "mysteryCols": [[0, 4], [1, 3], [2, 4]],
+      "mysteryQueue": [[1, 0]]
+    },
+    {
+      "title": "VERTICAL STACK",
+      "maxTrack": 5,
+      "columns": [
+        ["blue", "blue", "red", "blue", "yellow"],
+        ["red", "red", "yellow", "red", "green"],
+        ["yellow", "yellow", "green", "blue"],
+        ["green", "green", "green"]
+      ],
+      "queue": [
+        ["blue", "red"],
+        ["yellow"]
+      ],
+      "links": [
+        [[0, 0], [0, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2]],
+      "mysteryQueue": [[0, 1]]
+    },
+    {
+      "title": "TWIN BRIDGES",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "blue", "pink", "orange"],
+        ["blue", "blue", "orange", "blue", "cyan"],
+        ["orange", "orange", "cyan", "orange", "green"],
+        ["cyan", "cyan", "green", "cyan", "pink"]
+      ],
+      "queue": [
+        ["pink", "green"],
+        ["blue", "green"],
+        ["green"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [1, 1]]
+      ],
+      "mysteryCols": [[0, 4], [1, 4], [2, 4]],
+      "mysteryQueue": [[2, 0]]
+    },
+    {
+      "title": "DIAGONAL LOCK",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "purple", "red", "yellow", "red"],
+        ["purple", "yellow", "purple", "green", "purple"],
+        ["yellow", "green", "yellow", "blue", "yellow"],
+        ["green", "blue", "green", "red", "blue"]
+      ],
+      "queue": [
+        ["red", "blue"],
+        ["purple", "green"],
+        ["blue"]
+      ],
+      "links": [
+        [[0, 0], [1, 1]],
+        [[1, 0], [2, 0]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1]],
+      "mysteryQueue": [[0, 1], [1, 1]]
+    },
+    {
+      "title": "MYSTERY VAULT",
+      "maxTrack": 5,
+      "columns": [
+        ["cyan", "cyan", "red", "cyan"],
+        ["red", "red", "yellow", "red"],
+        ["yellow", "yellow", "purple", "yellow", "blue"],
+        ["purple", "purple", "blue", "purple", "cyan"],
+        ["blue", "blue", "blue"]
+      ],
+      "queue": [
+        ["cyan", "red"],
+        ["yellow", "purple"]
+      ],
+      "links": [
+        [[0, 0], [0, 1]],
+        [[1, 0], [1, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2]],
+      "mysteryQueue": [[0, 1], [1, 1]]
+    },
+    {
+      "title": "SNAKE LINK",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "green", "pink", "yellow", "pink"],
+        ["green", "orange", "green", "blue", "green"],
+        ["orange", "blue", "orange", "red", "orange"],
+        ["blue", "red", "blue", "yellow", "red"],
+        ["red", "yellow", "pink", "blue", "yellow"]
+      ],
+      "queue": [
+        ["pink", "green"],
+        ["orange", "red"],
+        ["yellow"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [1, 1]]
+      ],
+      "mysteryCols": [[0, 3], [1, 3], [2, 3], [3, 3]],
+      "mysteryQueue": [[2, 0]]
+    },
+    {
+      "title": "TRAFFIC WEAVE",
+      "maxTrack": 5,
+      "columns": [
+        ["purple", "cyan", "purple", "red", "purple"],
+        ["cyan", "red", "cyan", "green", "cyan"],
+        ["red", "green", "red", "yellow", "red"],
+        ["green", "yellow", "green", "blue", "green"],
+        ["yellow", "blue", "yellow", "purple", "blue"]
+      ],
+      "queue": [
+        ["purple", "blue"],
+        ["cyan", "yellow"],
+        ["blue"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [2, 0]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+      "mysteryQueue": [[0, 0], [1, 0]]
+    },
+    {
+      "title": "CROSSFIRE",
+      "maxTrack": 5,
+      "columns": [
+        ["orange", "orange", "pink", "orange", "red"],
+        ["pink", "pink", "red", "pink", "cyan"],
+        ["red", "red", "cyan", "red", "purple"],
+        ["cyan", "cyan", "purple", "cyan", "purple"]
+      ],
+      "queue": [
+        ["orange", "purple"],
+        ["pink", "purple"],
+        ["orange"]
+      ],
+      "links": [
+        [[0, 0], [2, 0]],
+        [[0, 1], [1, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2]],
+      "mysteryQueue": [[1, 1], [2, 0]]
+    },
+    {
+      "title": "SECRET CHAIN",
+      "maxTrack": 5,
+      "columns": [
+        ["blue", "yellow", "blue", "green", "blue"],
+        ["yellow", "green", "yellow", "pink", "yellow"],
+        ["green", "pink", "green", "orange", "green"],
+        ["pink", "orange", "pink", "cyan", "pink"],
+        ["orange", "cyan", "orange", "blue", "cyan"]
+      ],
+      "queue": [
+        ["blue", "cyan"],
+        ["yellow", "orange"],
+        ["cyan"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+      "mysteryQueue": [[0, 1], [1, 1], [2, 0]]
+    },
+    {
+      "title": "MIRROR LANES",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "blue", "red", "green", "red"],
+        ["blue", "green", "blue", "yellow", "blue"],
+        ["green", "yellow", "green", "purple", "green"],
+        ["yellow", "purple", "yellow", "cyan", "yellow"],
+        ["purple", "cyan", "purple", "red", "cyan"]
+      ],
+      "queue": [
+        ["red", "cyan"],
+        ["blue", "purple"],
+        ["cyan"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[0, 1], [2, 0]]
+      ],
+      "mysteryCols": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]],
+      "mysteryQueue": [[0, 0], [2, 0]]
+    },
+    {
+      "title": "DOUBLE STACK",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "pink", "red", "pink", "cyan"],
+        ["red", "red", "cyan", "red", "orange"],
+        ["cyan", "cyan", "orange", "cyan", "blue"],
+        ["orange", "orange", "blue", "orange", "green"],
+        ["blue", "blue", "green", "blue", "green"]
+      ],
+      "queue": [
+        ["pink", "green"],
+        ["red", "green"],
+        ["pink"]
+      ],
+      "links": [
+        [[0, 0], [0, 1]],
+        [[1, 0], [1, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]],
+      "mysteryQueue": [[0, 1], [1, 1], [2, 0]]
+    },
+    {
+      "title": "SEVEN COLORS",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "red", "yellow", "red", "pink"],
+        ["yellow", "yellow", "green", "yellow", "pink"],
+        ["green", "green", "blue", "green", "orange"],
+        ["blue", "blue", "purple", "blue", "orange"],
+        ["purple", "purple", "red", "purple", "pink"]
+      ],
+      "queue": [
+        ["red", "orange"],
+        ["yellow", "orange"],
+        ["green", "pink"],
+        ["blue", "orange"],
+        ["purple", "pink"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [3, 0]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]],
+      "mysteryQueue": [[0, 1], [2, 1], [4, 1]]
+    },
+    {
+      "title": "CASCADE LOCK",
+      "maxTrack": 5,
+      "columns": [
+        ["cyan", "cyan", "pink", "cyan", "green"],
+        ["pink", "pink", "orange", "pink", "green"],
+        ["orange", "orange", "blue", "orange", "yellow"],
+        ["blue", "blue", "purple", "blue", "yellow"],
+        ["purple", "purple", "cyan", "purple", "green"]
+      ],
+      "queue": [
+        ["cyan", "yellow"],
+        ["pink", "green"],
+        ["orange", "yellow"],
+        ["blue", "green"],
+        ["purple", "yellow"]
+      ],
+      "links": [
+        [[0, 0], [2, 0]],
+        [[1, 0], [3, 0]],
+        [[0, 1], [4, 1]]
+      ],
+      "mysteryCols": [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4]],
+      "mysteryQueue": [[0, 0], [1, 0], [4, 0]]
+    },
+    {
+      "title": "ZIPPER LANE",
+      "maxTrack": 5,
+      "columns": [
+        ["blue", "red", "blue", "cyan", "blue"],
+        ["red", "green", "red", "cyan", "red"],
+        ["green", "yellow", "green", "purple", "green"],
+        ["yellow", "orange", "yellow", "purple", "yellow"],
+        ["orange", "blue", "orange", "cyan", "orange"]
+      ],
+      "queue": [
+        ["blue", "purple"],
+        ["red", "cyan"],
+        ["green", "purple"],
+        ["yellow", "cyan"],
+        ["orange", "purple"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [3, 0]],
+        [[1, 1], [3, 1]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+      "mysteryQueue": [[0, 1], [2, 1], [4, 0]]
+    },
+    {
+      "title": "SPIRAL RUSH",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "yellow", "pink", "red", "pink"],
+        ["yellow", "cyan", "yellow", "red", "yellow"],
+        ["cyan", "green", "cyan", "blue", "cyan"],
+        ["green", "purple", "green", "blue", "green"],
+        ["purple", "pink", "purple", "red", "purple"]
+      ],
+      "queue": [
+        ["pink", "blue"],
+        ["yellow", "red"],
+        ["cyan", "blue"],
+        ["green", "red"],
+        ["purple", "blue"]
+      ],
+      "links": [
+        [[0, 0], [0, 1]],
+        [[2, 0], [2, 1]],
+        [[4, 0], [4, 1]]
+      ],
+      "mysteryCols": [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3]],
+      "mysteryQueue": [[1, 0], [3, 0], [4, 1]]
+    },
+    {
+      "title": "CONVEYOR STORM",
+      "maxTrack": 5,
+      "columns": [
+        ["orange", "orange", "blue", "orange", "red"],
+        ["blue", "blue", "green", "blue", "red"],
+        ["green", "green", "yellow", "green", "pink"],
+        ["yellow", "yellow", "cyan", "yellow", "pink"],
+        ["cyan", "cyan", "orange", "cyan", "red"]
+      ],
+      "queue": [
+        ["orange", "pink"],
+        ["blue", "red"],
+        ["green", "pink"],
+        ["yellow", "red"],
+        ["cyan", "pink"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[3, 0], [4, 0]],
+        [[0, 1], [2, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]],
+      "mysteryQueue": [[0, 1], [2, 0], [4, 1]]
+    },
+    {
+      "title": "CHAIN MASTER",
+      "maxTrack": 5,
+      "columns": [
+        ["purple", "red", "purple", "yellow", "purple"],
+        ["red", "cyan", "red", "yellow", "red"],
+        ["cyan", "orange", "cyan", "green", "cyan"],
+        ["orange", "blue", "orange", "green", "orange"],
+        ["blue", "purple", "blue", "yellow", "blue"]
+      ],
+      "queue": [
+        ["purple", "green"],
+        ["red", "yellow"],
+        ["cyan", "green"],
+        ["orange", "yellow"],
+        ["blue", "green"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [3, 0]],
+        [[1, 1], [3, 1]],
+        [[0, 1], [4, 1]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+      "mysteryQueue": [[0, 0], [2, 0], [4, 0]]
+    },
+    {
+      "title": "HYPERLINK RUSH",
+      "maxTrack": 5,
+      "columns": [
+        ["red", "red", "blue", "red", "cyan"],
+        ["blue", "blue", "green", "blue", "cyan"],
+        ["green", "green", "yellow", "green", "pink"],
+        ["yellow", "yellow", "purple", "yellow", "pink"],
+        ["purple", "purple", "red", "purple", "orange"]
+      ],
+      "queue": [
+        ["red", "orange", "cyan"],
+        ["blue", "orange", "pink"],
+        ["green", "orange", "cyan"],
+        ["yellow", "orange", "pink"],
+        ["purple", "cyan", "pink"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [3, 0]],
+        [[0, 1], [2, 1]],
+        [[1, 1], [3, 1]]
+      ],
+      "mysteryCols": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]],
+      "mysteryQueue": [[0, 2], [1, 2], [4, 0], [4, 1]]
+    },
+    {
+      "title": "ULTIMATE FINALE",
+      "maxTrack": 5,
+      "columns": [
+        ["pink", "orange", "pink", "cyan", "pink"],
+        ["orange", "yellow", "orange", "cyan", "orange"],
+        ["yellow", "green", "yellow", "red", "yellow"],
+        ["green", "blue", "green", "red", "green"],
+        ["blue", "purple", "blue", "pink", "blue"]
+      ],
+      "queue": [
+        ["pink", "purple", "red"],
+        ["orange", "purple", "cyan"],
+        ["yellow", "purple", "red"],
+        ["green", "purple", "cyan"],
+        ["blue", "red", "cyan"]
+      ],
+      "links": [
+        [[0, 0], [1, 0]],
+        [[2, 0], [3, 0]],
+        [[0, 1], [1, 1]],
+        [[2, 1], [3, 1]],
+        [[4, 0], [4, 1]]
+      ],
+      "mysteryCols": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 3], [2, 3]],
+      "mysteryQueue": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]]
+    }
+  ]
+}

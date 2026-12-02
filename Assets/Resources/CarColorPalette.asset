@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0c1a1908950a4857b78622b9bbd44df, type: 3}
+  m_Name: CarColorPalette
+  m_EditorClassIdentifier: 
+  _swatches:
+  - _colorType: 0
+    _topHighlight: {r: 1, g: 0.61960787, b: 0.79607844, a: 1}
+    _mainBody: {r: 1, g: 0.43529412, b: 0.68235296, a: 1}
+    _darkChassis: {r: 0.78431374, g: 0.23137255, b: 0.48235294, a: 1}
+    _rimAccent: {r: 1, g: 0.72156864, b: 0.8509804, a: 1}
+  - _colorType: 1
+    _topHighlight: {r: 1, g: 0.72156864, b: 0.36078432, a: 1}
+    _mainBody: {r: 1, g: 0.54901963, b: 0.14117648, a: 1}
+    _darkChassis: {r: 0.76862746, g: 0.3529412, b: 0, a: 1}
+    _rimAccent: {r: 1, g: 0.827451, b: 0.5882353, a: 1}
+  - _colorType: 2
+    _topHighlight: {r: 0.3882353, g: 0.7372549, b: 1, a: 1}
+    _mainBody: {r: 0.14509805, g: 0.5647059, b: 1, a: 1}
+    _darkChassis: {r: 0.050980393, g: 0.3529412, b: 0.7607843, a: 1}
+    _rimAccent: {r: 0.61960787, g: 0.8392157, b: 1, a: 1}
+  - _colorType: 3
+    _topHighlight: {r: 0.47058824, g: 0.9411765, b: 0.5019608, a: 1}
+    _mainBody: {r: 0.21960784, g: 0.83137256, b: 0.28627452, a: 1}
+    _darkChassis: {r: 0.105882354, g: 0.5803922, b: 0.16470589, a: 1}
+    _rimAccent: {r: 0.69803923, g: 0.972549, b: 0.7137255, a: 1}
+  - _colorType: 4
+    _topHighlight: {r: 1, g: 0.49019608, b: 0.52156866, a: 1}
+    _mainBody: {r: 1, g: 0.2627451, b: 0.30588236, a: 1}
+    _darkChassis: {r: 0.7294118, g: 0.101960786, b: 0.15294118, a: 1}
+    _rimAccent: {r: 1, g: 0.6784314, b: 0.69803923, a: 1}
+  - _colorType: 5
+    _topHighlight: {r: 0.7921569, g: 0.54509807, b: 1, a: 1}
+    _mainBody: {r: 0.6509804, g: 0.3019608, b: 1, a: 1}
+    _darkChassis: {r: 0.43137255, g: 0.13333334, b: 0.7607843, a: 1}
+    _rimAccent: {r: 0.88235295, g: 0.7411765, b: 1, a: 1}
+  - _colorType: 6
+    _topHighlight: {r: 1, g: 0.91764706, b: 0.45882353, a: 1}
+    _mainBody: {r: 1, g: 0.8235294, b: 0.15686275, a: 1}
+    _darkChassis: {r: 0.7882353, g: 0.57254905, b: 0, a: 1}
+    _rimAccent: {r: 1, g: 0.9529412, b: 0.6901961, a: 1}
+  - _colorType: 7
+    _topHighlight: {r: 0.42352942, g: 0.9490196, b: 0.93333334, a: 1}
+    _mainBody: {r: 0.11372549, g: 0.8392157, b: 0.81960785, a: 1}
+    _darkChassis: {r: 0.043137256, g: 0.5803922, b: 0.5647059, a: 1}
+    _rimAccent: {r: 0.6901961, g: 0.98039216, b: 0.972549, a: 1}
+  - _colorType: 8
+    _topHighlight: {r: 0.5137255, g: 0.5568628, b: 0.72156864, a: 1}
+    _mainBody: {r: 0.3647059, g: 0.4, b: 0.5411765, a: 1}
+    _darkChassis: {r: 0.21176471, g: 0.23529412, b: 0.34117648, a: 1}
+    _rimAccent: {r: 0.70980394, g: 0.7490196, b: 0.8901961, a: 1}

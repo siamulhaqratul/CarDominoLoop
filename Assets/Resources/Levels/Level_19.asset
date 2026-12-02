@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7d410135ebb74bdc8856b4355cf7793, type: 3}
+  m_Name: Level_19
+  m_EditorClassIdentifier: 
+  difficulty_Type: 2
+  _levelNumber: 19
+  _levelTitle: CROSSFIRE
+  _maxTrackCapacity: 5
+  _columns:
+  - _cars: 0100000001000000000000000100000004000000
+  - _cars: 0000000000000000040000000000000007000000
+  - _cars: 0400000004000000070000000400000005000000
+  - _cars: 0700000007000000050000000700000005000000
+  _queueLanes:
+  - _cars: 0100000005000000
+  - _cars: 0000000005000000
+  - _cars: 01000000
+  _links:
+  - _laneA: 0
+    _rowA: 0
+    _laneB: 2
+    _rowB: 0
+  - _laneA: 0
+    _rowA: 1
+    _laneB: 1
+    _rowB: 1
+  _mysteryColumns:
+  - _laneIndex: 0
+    _rowIndex: 2
+  - _laneIndex: 1
+    _rowIndex: 2
+  - _laneIndex: 2
+    _rowIndex: 2
+  - _laneIndex: 3
+    _rowIndex: 2
+  _mysteryQueue:
+  - _laneIndex: 1
+    _rowIndex: 1
+  - _laneIndex: 2
+    _rowIndex: 0
