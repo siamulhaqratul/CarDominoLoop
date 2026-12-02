@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   difficulty_Type: 2
   _levelNumber: 20
-  _levelTitle: SECRET CHAIN
+  _levelTitle: PRESSURE COOKER
   _maxTrackCapacity: 5
   _columns:
   - _cars: 0200000006000000020000000300000002000000
@@ -23,14 +23,26 @@ MonoBehaviour:
   - _cars: 0000000001000000000000000700000000000000
   - _cars: 0100000007000000010000000200000007000000
   _queueLanes:
-  - _cars: 0200000007000000
-  - _cars: 0600000001000000
-  - _cars: 07000000
+  - _cars: 020000000700000004000000050000000400000005000000
+  - _cars: 060000000100000004000000050000000400000005000000
+  - _cars: 070000000400000005000000
   _links:
   - _laneA: 0
     _rowA: 0
     _laneB: 1
     _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 1
+    _rowB: 3
+  - _laneA: 0
+    _rowA: 4
+    _laneB: 2
+    _rowB: 1
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 1
@@ -49,3 +61,10 @@ MonoBehaviour:
     _rowIndex: 1
   - _laneIndex: 2
     _rowIndex: 0
+  - _laneIndex: 0
+    _rowIndex: 3
+  - _laneIndex: 1
+    _rowIndex: 4
+  - _laneIndex: 2
+    _rowIndex: 2
+  _shutters: []

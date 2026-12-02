@@ -14,44 +14,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   difficulty_Type: 3
   _levelNumber: 27
-  _levelTitle: CONVEYOR STORM
+  _levelTitle: SHUTTER STORM
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 0100000001000000020000000100000004000000
-  - _cars: 0200000002000000030000000200000004000000
-  - _cars: 0300000003000000060000000300000000000000
-  - _cars: 0600000006000000070000000600000000000000
-  - _cars: 0700000007000000010000000700000004000000
+  - _cars: 0100000001000000010000000100000003000000
+  - _cars: 0200000002000000020000000200000006000000
+  - _cars: 0300000003000000030000000300000007000000
+  - _cars: 0600000006000000060000000600000004000000
+  - _cars: 0700000007000000070000000700000000000000
   _queueLanes:
-  - _cars: 0100000000000000
-  - _cars: 0200000004000000
-  - _cars: 0300000000000000
-  - _cars: 0600000004000000
-  - _cars: 0700000000000000
+  - _cars: 0100000004000000000000000500000001000000
+  - _cars: 0200000004000000000000000500000002000000
+  - _cars: 0100000004000000000000000500000001000000
+  - _cars: 0200000004000000000000000500000002000000
+  - _cars: 0100000002000000010000000200000005000000
   _links:
   - _laneA: 0
     _rowA: 0
     _laneB: 1
     _rowB: 0
-  - _laneA: 3
+  - _laneA: 2
     _rowA: 0
-    _laneB: 4
+    _laneB: 3
     _rowB: 0
   - _laneA: 0
     _rowA: 1
-    _laneB: 2
+    _laneB: 1
     _rowB: 1
+  - _laneA: 2
+    _rowA: 2
+    _laneB: 3
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 1
+    _rowB: 3
   _mysteryColumns:
   - _laneIndex: 0
-    _rowIndex: 2
+    _rowIndex: 4
   - _laneIndex: 1
-    _rowIndex: 2
-  - _laneIndex: 2
-    _rowIndex: 2
-  - _laneIndex: 3
-    _rowIndex: 2
-  - _laneIndex: 4
-    _rowIndex: 2
+    _rowIndex: 4
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 1
@@ -59,3 +61,14 @@ MonoBehaviour:
     _rowIndex: 0
   - _laneIndex: 4
     _rowIndex: 1
+  - _laneIndex: 1
+    _rowIndex: 2
+  - _laneIndex: 3
+    _rowIndex: 2
+  _shutters:
+  - _columnIndex: 2
+    _unlockColor: 3
+  - _columnIndex: 3
+    _unlockColor: 6
+  - _columnIndex: 4
+    _unlockColor: 7

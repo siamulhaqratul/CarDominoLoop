@@ -17,14 +17,16 @@ MonoBehaviour:
   _levelTitle: MYSTERY VAULT
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 07000000070000000400000007000000
-  - _cars: 04000000040000000600000004000000
+  - _cars: 0700000007000000040000000700000006000000
+  - _cars: 0400000004000000060000000400000005000000
   - _cars: 0600000006000000050000000600000002000000
   - _cars: 0500000005000000020000000500000007000000
-  - _cars: 020000000200000002000000
+  - _cars: 0200000002000000020000000300000001000000
   _queueLanes:
-  - _cars: 0700000004000000
-  - _cars: 0600000005000000
+  - _cars: 0700000004000000030000000100000000000000
+  - _cars: 00000000030000000100000000000000
+  - _cars: 030000000100000000000000
+  - _cars: 030000000100000000000000
   _links:
   - _laneA: 0
     _rowA: 0
@@ -34,6 +36,14 @@ MonoBehaviour:
     _rowA: 0
     _laneB: 1
     _rowB: 1
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 1
+    _rowB: 3
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 2
@@ -43,8 +53,19 @@ MonoBehaviour:
     _rowIndex: 2
   - _laneIndex: 3
     _rowIndex: 2
+  - _laneIndex: 4
+    _rowIndex: 3
+  - _laneIndex: 4
+    _rowIndex: 4
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 1
   - _laneIndex: 1
+    _rowIndex: 0
+  - _laneIndex: 2
+    _rowIndex: 0
+  - _laneIndex: 2
     _rowIndex: 1
+  - _laneIndex: 0
+    _rowIndex: 4
+  _shutters: []

@@ -1,5 +1,7 @@
 using System.Collections;
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
 using CandyCoded.HapticFeedback;
+#endif
 using UnityEngine;
 
 namespace CarDominoLoop
@@ -12,6 +14,7 @@ namespace CarDominoLoop
         [SerializeField] private AudioClip _linkedLaunchClip;
         [SerializeField] private AudioClip _popOutClip;
         [SerializeField] private AudioClip _mysteryRevealClip;
+        [SerializeField] private AudioClip _powerupUnlockClip;
         [SerializeField] private AudioClip _carEnterClip;
         [SerializeField] private AudioClip _laneClearClip;
         [SerializeField] private AudioClip _blockedClip;
@@ -72,6 +75,12 @@ namespace CarDominoLoop
         {
             PlayClip(_mysteryRevealClip, true);
             TriggerMediumHaptic();
+        }
+
+        public void PlayPowerupOrUnlock()
+        {
+            PlayClip(_powerupUnlockClip, true);
+            TriggerHapticPattern(2, 0.036f, 3);
         }
 
         public void PlayCarEnter(int comboCount)
@@ -185,6 +194,7 @@ namespace CarDominoLoop
             if (_linkedLaunchClip == null) _linkedLaunchClip = Resources.Load<AudioClip>("Audio/sfx_launch_linked");
             if (_popOutClip == null) _popOutClip = Resources.Load<AudioClip>("Audio/sfx_pop_out");
             if (_mysteryRevealClip == null) _mysteryRevealClip = Resources.Load<AudioClip>("Audio/sfx_mystery_reveal");
+            if (_powerupUnlockClip == null) _powerupUnlockClip = Resources.Load<AudioClip>("Audio/sfx_powerup_unlock");
             if (_carEnterClip == null) _carEnterClip = Resources.Load<AudioClip>("Audio/sfx_car_enter");
             if (_laneClearClip == null) _laneClearClip = Resources.Load<AudioClip>("Audio/sfx_lane_clear");
             if (_blockedClip == null) _blockedClip = Resources.Load<AudioClip>("Audio/sfx_blocked");
@@ -195,17 +205,23 @@ namespace CarDominoLoop
 
         private void TriggerLightHaptic()
         {
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
             if (IsHapticsEnabled()) HapticFeedback.LightFeedback();
+#endif
         }
 
         private void TriggerMediumHaptic()
         {
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
             if (IsHapticsEnabled()) HapticFeedback.MediumFeedback();
+#endif
         }
 
         private void TriggerHeavyHaptic()
         {
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
             if (IsHapticsEnabled()) HapticFeedback.HeavyFeedback();
+#endif
         }
 
         private void TriggerHapticPattern(int style, float interval, int count)
@@ -215,16 +231,20 @@ namespace CarDominoLoop
                 return;
             }
 
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
             StartCoroutine(HapticPulseRoutine(style, interval, count));
+#endif
         }
 
         private IEnumerator HapticPulseRoutine(int style, float interval, int count)
         {
             for (int i = 0; i < count; i++)
             {
+#if !UNITY_WEBGL && (UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS)
                 if (style == 1) HapticFeedback.LightFeedback();
                 else if (style == 2) HapticFeedback.MediumFeedback();
                 else HapticFeedback.HeavyFeedback();
+#endif
 
                 if (i < count - 1)
                 {

@@ -74,6 +74,28 @@ namespace CarDominoLoop
         }
     }
 
+    [Serializable]
+    public struct CarShutterEntry
+    {
+        // ================= SERIALIZED FIELDS (INSPECTOR) =================
+
+        [SerializeField] private int _columnIndex;
+        [SerializeField] private CarColorType _unlockColor;
+
+        // =========================== PROPERTIES ==========================
+
+        public int ColumnIndex => _columnIndex;
+        public CarColorType UnlockColor => _unlockColor;
+
+        // ========================= PUBLIC METHODS ========================
+
+        public CarShutterEntry(int columnIndex, CarColorType unlockColor)
+        {
+            _columnIndex = columnIndex;
+            _unlockColor = unlockColor;
+        }
+    }
+
     [CreateAssetMenu(fileName = "CarDominoLevel", menuName = "Ratul/Car Domino Loop/Level Data")]
     public class CarDominoLevelSO : RTLevelSO
     {
@@ -92,6 +114,7 @@ namespace CarDominoLoop
         [SerializeField] private List<CarLinkPair> _links = new List<CarLinkPair>();
         [SerializeField] private List<CarGridCoordinate> _mysteryColumns = new List<CarGridCoordinate>();
         [SerializeField] private List<CarGridCoordinate> _mysteryQueue = new List<CarGridCoordinate>();
+        [SerializeField] private List<CarShutterEntry> _shutters = new List<CarShutterEntry>();
 
         // =========================== PROPERTIES ==========================
 
@@ -103,6 +126,7 @@ namespace CarDominoLoop
         public IReadOnlyList<CarLinkPair> Links => _links;
         public IReadOnlyList<CarGridCoordinate> MysteryColumns => _mysteryColumns;
         public IReadOnlyList<CarGridCoordinate> MysteryQueue => _mysteryQueue;
+        public IReadOnlyList<CarShutterEntry> Shutters => _shutters;
 
         // ========================= PUBLIC METHODS ========================
 
@@ -114,7 +138,8 @@ namespace CarDominoLoop
             List<CarLaneDefinition> queueLanes,
             List<CarLinkPair> links,
             List<CarGridCoordinate> mysteryColumns,
-            List<CarGridCoordinate> mysteryQueue)
+            List<CarGridCoordinate> mysteryQueue,
+            List<CarShutterEntry> shutters = null)
         {
             _levelNumber = levelNumber;
             _levelTitle = string.IsNullOrWhiteSpace(levelTitle) ? $"LEVEL {levelNumber}" : levelTitle;
@@ -124,6 +149,7 @@ namespace CarDominoLoop
             _links = links ?? new List<CarLinkPair>();
             _mysteryColumns = mysteryColumns ?? new List<CarGridCoordinate>();
             _mysteryQueue = mysteryQueue ?? new List<CarGridCoordinate>();
+            _shutters = shutters ?? new List<CarShutterEntry>();
             difficulty_Type = ComputeDifficulty(levelNumber);
         }
 
@@ -216,6 +242,32 @@ namespace CarDominoLoop
                 {
                     report = $"Level {_levelNumber} mysteryQueue [{coord.LaneIndex},{coord.RowIndex}] is out of bounds.";
                     return false;
+                }
+            }
+
+            if (_shutters != null)
+            {
+                HashSet<int> shutterCols = new HashSet<int>();
+                for (int sIndex = 0; sIndex < _shutters.Count; sIndex++)
+                {
+                    CarShutterEntry shutter = _shutters[sIndex];
+                    if (shutter.ColumnIndex < 0 || shutter.ColumnIndex >= _columns.Count)
+                    {
+                        report = $"Level {_levelNumber} shutter column {shutter.ColumnIndex} is out of bounds.";
+                        return false;
+                    }
+
+                    if (!shutterCols.Add(shutter.ColumnIndex))
+                    {
+                        report = $"Level {_levelNumber} has duplicate shutter for column {shutter.ColumnIndex}.";
+                        return false;
+                    }
+
+                    if (shutter.UnlockColor == CarColorType.Mystery || !colorCounts.ContainsKey(shutter.UnlockColor))
+                    {
+                        report = $"Level {_levelNumber} shutter column {shutter.ColumnIndex} unlock color {shutter.UnlockColor} is invalid or absent.";
+                        return false;
+                    }
                 }
             }
 

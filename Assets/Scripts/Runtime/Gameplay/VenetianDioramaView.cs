@@ -7,7 +7,8 @@ namespace CarDominoLoop
     {
         // =========================== CONSTANTS ===========================
 
-        private const int WAVE_COUNT = 8;
+        private const int WAVE_COUNT = 14;
+        private const float WORLD_SPAN_X = 56f;
 
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
@@ -50,22 +51,22 @@ namespace CarDominoLoop
             Material grassMat = _materials.GetLitMaterial("Diorama_Grass", new Color(0.525f, 0.839f, 0.227f), 0.2f);
             Material flowerGoldMat = _materials.GetLitMaterial("Diorama_FlowerGold", new Color(1f, 0.824f, 0.157f), 0.35f);
 
-            // Plaza Floor
-            CreateBox("PlazaFloor", new Vector3(0f, -0.05f, -1.5f), new Vector3(16f, 0.10f, 18.5f), plazaMat);
+            // Plaza Floor (extended in X and -Z for tall portrait & wide landscape viewports)
+            CreateBox("PlazaFloor", new Vector3(0f, -0.05f, -5.5f), new Vector3(WORLD_SPAN_X, 0.10f, 26.5f), plazaMat);
 
             // Seawall separating canal from plaza
             float seawallZ = 6.25f;
-            CreateBox("SeawallMain", new Vector3(0f, 0.16f, seawallZ), new Vector3(16f, 0.34f, 0.42f), stoneMat);
-            CreateBox("SeawallTrim", new Vector3(0f, 0.06f, seawallZ - 0.22f), new Vector3(16f, 0.14f, 0.08f), stoneTrimMat);
+            CreateBox("SeawallMain", new Vector3(0f, 0.16f, seawallZ), new Vector3(WORLD_SPAN_X, 0.34f, 0.42f), stoneMat);
+            CreateBox("SeawallTrim", new Vector3(0f, 0.06f, seawallZ - 0.22f), new Vector3(WORLD_SPAN_X, 0.14f, 0.08f), stoneTrimMat);
 
             // Turquoise Venetian Canal
-            CreateBox("VenetianCanal", new Vector3(0f, -0.10f, 8.8f), new Vector3(16f, 0.10f, 5.2f), waterMat);
+            CreateBox("VenetianCanal", new Vector3(0f, -0.10f, 12.2f), new Vector3(WORLD_SPAN_X, 0.10f, 12.0f), waterMat);
 
             // Animated wave ripples
             for (int i = 0; i < WAVE_COUNT; i++)
             {
                 float wz = 6.95f + (i % 3) * 0.85f;
-                float wx = -5.5f + i * 1.6f;
+                float wx = -13.0f + i * 2.0f;
                 Transform wave = CreateBox($"Wave_{i}", new Vector3(wx, -0.04f, wz), new Vector3(0.65f + (i % 3) * 0.25f, 0.02f, 0.08f), waveMat).transform;
                 _waves.Add(wave);
                 _waveSpeeds.Add(0.55f + (i % 3) * 0.2f);
@@ -100,14 +101,16 @@ namespace CarDominoLoop
 
             // Bottom Sidewalk & Grass Islands with Flowers flanking the launch queue
             float qHalf = (layout.QueueSpacing * numQueueLanes) * 0.5f + 0.45f;
-            float islandWidth = Mathf.Max(1.6f, 5.8f - qHalf);
+            float islandWidth = Mathf.Max(2.2f, 10.5f - qHalf);
             float leftCenterX = -qHalf - islandWidth * 0.5f;
             float rightCenterX = qHalf + islandWidth * 0.5f;
-            float islandZ = layout.QueueTopZ - 1.8f;
-            float islandLength = 5.4f;
+            float queueSpanZ = Mathf.Max(4.2f, Mathf.Max(0, layout.MaxQueueDepth - 1) * layout.QueueRowStep + layout.QueueCarLength + 1.8f);
+            float islandLength = Mathf.Max(7.4f, queueSpanZ + 1.2f);
+            float islandTopZ = layout.QueueTopZ + layout.QueueCarLength * 0.6f + 0.25f;
+            float islandZ = islandTopZ - islandLength * 0.5f;
 
-            BuildSidewalkIsland("LeftIsland", leftCenterX, islandZ, islandWidth, islandLength, stoneMat, stoneTrimMat, grassMat, whiteMat, flowerGoldMat);
-            BuildSidewalkIsland("RightIsland", rightCenterX, islandZ, islandWidth, islandLength, stoneMat, stoneTrimMat, grassMat, whiteMat, flowerGoldMat);
+            BuildSidewalkIsland("LeftIsland", leftCenterX, -qHalf - 0.65f, islandZ, islandWidth, islandLength, stoneMat, stoneTrimMat, grassMat, whiteMat, flowerGoldMat);
+            BuildSidewalkIsland("RightIsland", rightCenterX, qHalf + 0.65f, islandZ, islandWidth, islandLength, stoneMat, stoneTrimMat, grassMat, whiteMat, flowerGoldMat);
         }
 
         public void UpdateWaves(float dt)
@@ -122,9 +125,9 @@ namespace CarDominoLoop
 
                 Vector3 pos = wave.position;
                 pos.x += _waveSpeeds[i] * dt;
-                if (pos.x > 6.5f)
+                if (pos.x > 13.5f)
                 {
-                    pos.x = -6.5f;
+                    pos.x = -13.5f;
                 }
 
                 wave.position = pos;
@@ -136,6 +139,7 @@ namespace CarDominoLoop
         private void BuildSidewalkIsland(
             string islandName,
             float cx,
+            float flowerAnchorX,
             float cz,
             float width,
             float length,
@@ -151,8 +155,8 @@ namespace CarDominoLoop
 
             for (int f = 0; f < 3; f++)
             {
-                float fz = cz + 1.4f - f * 1.4f;
-                float fx = cx + (f % 2 == 0 ? 0.15f : -0.15f);
+                float fz = cz + 1.6f - f * 1.4f;
+                float fx = flowerAnchorX + (f % 2 == 0 ? 0.15f : -0.15f);
                 CreateSphere($"{islandName}_FlowerPetals_{f}", new Vector3(fx, 0.23f, fz), new Vector3(0.22f, 0.08f, 0.22f), whiteMat);
                 CreateSphere($"{islandName}_FlowerCore_{f}", new Vector3(fx, 0.26f, fz), new Vector3(0.10f, 0.08f, 0.10f), goldMat);
             }

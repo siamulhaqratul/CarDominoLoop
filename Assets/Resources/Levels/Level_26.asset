@@ -17,45 +17,54 @@ MonoBehaviour:
   _levelTitle: SPIRAL RUSH
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 0000000006000000000000000400000000000000
-  - _cars: 0600000007000000060000000400000006000000
-  - _cars: 0700000003000000070000000200000007000000
-  - _cars: 0300000005000000030000000200000003000000
-  - _cars: 0500000000000000050000000400000005000000
+  - _cars: 0000000000000000000000000000000003000000
+  - _cars: 0600000006000000060000000600000005000000
+  - _cars: 0700000007000000070000000700000004000000
+  - _cars: 0300000003000000030000000300000002000000
+  - _cars: 0500000005000000050000000500000001000000
   _queueLanes:
-  - _cars: 0000000002000000
-  - _cars: 0600000004000000
-  - _cars: 0700000002000000
-  - _cars: 0300000004000000
-  - _cars: 0500000002000000
+  - _cars: 00000000020000000100000000000000
+  - _cars: 06000000040000000100000000000000
+  - _cars: 07000000020000000100000000000000
+  - _cars: 04000000020000000100000000000000
+  - _cars: 04000000020000000400000000000000
   _links:
   - _laneA: 0
     _rowA: 0
-    _laneB: 0
-    _rowB: 1
-  - _laneA: 2
-    _rowA: 0
+    _laneB: 1
+    _rowB: 0
+  - _laneA: 0
+    _rowA: 1
     _laneB: 2
     _rowB: 1
-  - _laneA: 4
-    _rowA: 0
-    _laneB: 4
-    _rowB: 1
+  - _laneA: 1
+    _rowA: 1
+    _laneB: 3
+    _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
   _mysteryColumns:
   - _laneIndex: 0
-    _rowIndex: 3
+    _rowIndex: 4
   - _laneIndex: 1
-    _rowIndex: 3
+    _rowIndex: 4
   - _laneIndex: 2
-    _rowIndex: 3
-  - _laneIndex: 3
-    _rowIndex: 3
-  - _laneIndex: 4
-    _rowIndex: 3
+    _rowIndex: 4
   _mysteryQueue:
   - _laneIndex: 1
     _rowIndex: 0
-  - _laneIndex: 3
+  - _laneIndex: 2
     _rowIndex: 0
   - _laneIndex: 4
     _rowIndex: 1
+  - _laneIndex: 0
+    _rowIndex: 2
+  - _laneIndex: 3
+    _rowIndex: 2
+  _shutters:
+  - _columnIndex: 3
+    _unlockColor: 3
+  - _columnIndex: 4
+    _unlockColor: 5

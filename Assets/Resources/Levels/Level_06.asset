@@ -35,3 +35,4 @@ MonoBehaviour:
     _rowB: 1
   _mysteryColumns: []
   _mysteryQueue: []
+  _shutters: []

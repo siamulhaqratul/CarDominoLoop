@@ -16,6 +16,7 @@ namespace CarDominoLoop
         public List<CarLinkPair> Links { get; set; } = new List<CarLinkPair>();
         public List<CarGridCoordinate> MysteryCols { get; set; } = new List<CarGridCoordinate>();
         public List<CarGridCoordinate> MysteryQueue { get; set; } = new List<CarGridCoordinate>();
+        public List<CarShutterEntry> Shutters { get; set; } = new List<CarShutterEntry>();
     }
 
     public static class LevelJsonParser
@@ -57,7 +58,8 @@ namespace CarDominoLoop
                     Queue = ReadStringGrid(levelDict, "queue"),
                     Links = ReadLinkPairs(levelDict, "links"),
                     MysteryCols = ReadCoordList(levelDict, "mysteryCols"),
-                    MysteryQueue = ReadCoordList(levelDict, "mysteryQueue")
+                    MysteryQueue = ReadCoordList(levelDict, "mysteryQueue"),
+                    Shutters = ReadShutters(levelDict, "shutters")
                 };
 
                 result.Add(entry);
@@ -172,6 +174,28 @@ namespace CarDominoLoop
             }
 
             return false;
+        }
+
+        private static List<CarShutterEntry> ReadShutters(Dictionary<string, object> dict, string key)
+        {
+            List<CarShutterEntry> shutters = new List<CarShutterEntry>();
+            if (!dict.TryGetValue(key, out object rawMap) || !(rawMap is Dictionary<string, object> map))
+            {
+                return shutters;
+            }
+
+            foreach (KeyValuePair<string, object> kvp in map)
+            {
+                if (int.TryParse(kvp.Key, NumberStyles.Integer, CultureInfo.InvariantCulture, out int colIdx)
+                    && kvp.Value is string colorStr
+                    && CarColorTypeExtensions.TryParseColor(colorStr, out CarColorType unlockColor))
+                {
+                    shutters.Add(new CarShutterEntry(colIdx, unlockColor));
+                }
+            }
+
+            shutters.Sort((a, b) => a.ColumnIndex.CompareTo(b.ColumnIndex));
+            return shutters;
         }
 
         private sealed class Tokenizer

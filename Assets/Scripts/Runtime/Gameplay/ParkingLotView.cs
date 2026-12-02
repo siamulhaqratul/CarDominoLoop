@@ -80,8 +80,8 @@ namespace CarDominoLoop
             // Bottom queue lane dividers
             float totalQWidth = layout.QueueSpacing * numQueueLanes;
             float qStartX = -totalQWidth * 0.5f;
-            float queueLength = 4.2f;
-            float queueMidZ = layout.QueueTopZ - queueLength * 0.42f;
+            float queueLength = Mathf.Max(4.2f, Mathf.Max(0, layout.MaxQueueDepth - 1) * layout.QueueRowStep + layout.QueueCarLength * 0.9f);
+            float queueMidZ = layout.QueueTopZ + layout.QueueCarLength * 0.45f - queueLength * 0.5f;
 
             for (int l = 1; l < numQueueLanes; l++)
             {
@@ -96,7 +96,7 @@ namespace CarDominoLoop
             for (int i = 0; i < columns.Count && i < _columnHighlights.Count; i++)
             {
                 SimColumn col = columns[i];
-                _dropBrackets[i].SetActive(col.Cars.Count < 5);
+                _dropBrackets[i].SetActive(!col.HasShutter && col.Cars.Count < 5);
 
                 float alpha = 0f;
                 Color glowColor = Color.white;
@@ -106,7 +106,7 @@ namespace CarDominoLoop
                     alpha = col.HighlightAlpha * 0.28f;
                     glowColor = _palette.GetSwatch(col.HighlightColor).TopHighlight;
                 }
-                else if (col.Cars.Count == 4 && AllMatch(col.Cars))
+                else if (!col.HasShutter && col.Cars.Count == 4 && AllMatch(col.Cars))
                 {
                     alpha = 0.12f + 0.09f * Mathf.Sin(time * 6f);
                     glowColor = _palette.GetSwatch(col.Cars[0].Color).TopHighlight;

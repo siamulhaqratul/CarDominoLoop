@@ -65,7 +65,8 @@ namespace CarDominoLoop.Editor
                     queueLanes,
                     parsed.Links,
                     parsed.MysteryCols,
-                    parsed.MysteryQueue);
+                    parsed.MysteryQueue,
+                    parsed.Shutters);
 
                 if (levelAsset.ValidateLevel(out string report))
                 {

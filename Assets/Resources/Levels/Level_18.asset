@@ -23,9 +23,9 @@ MonoBehaviour:
   - _cars: 0300000006000000030000000200000003000000
   - _cars: 0600000002000000060000000500000002000000
   _queueLanes:
-  - _cars: 0500000002000000
-  - _cars: 0700000006000000
-  - _cars: 02000000
+  - _cars: 0500000002000000010000000000000001000000
+  - _cars: 0700000006000000010000000000000001000000
+  - _cars: 0200000000000000010000000000000000000000
   _links:
   - _laneA: 0
     _rowA: 0
@@ -35,6 +35,14 @@ MonoBehaviour:
     _rowA: 1
     _laneB: 2
     _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 2
+    _rowB: 1
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 1
@@ -51,3 +59,8 @@ MonoBehaviour:
     _rowIndex: 0
   - _laneIndex: 1
     _rowIndex: 0
+  - _laneIndex: 0
+    _rowIndex: 3
+  - _laneIndex: 1
+    _rowIndex: 2
+  _shutters: []

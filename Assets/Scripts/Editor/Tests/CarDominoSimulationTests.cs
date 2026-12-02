@@ -218,6 +218,426 @@ namespace CarDominoLoop.Tests
             Assert.AreEqual(0, sim.QueueLanes[1].Cars.Count);
         }
 
+        [Test]
+        public void AutoFastForward_Engages15xOnlyWhenQueueEmptyAndTrackOccupied()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Pink, CarColorType.Pink, CarColorType.Pink },
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Pink },
+                    new[] { CarColorType.Green }
+                });
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+            sim.Step(0.02f);
+            Assert.AreEqual(1f, sim.SpeedMultiplier, 0.001f);
+
+            // Launch from lane 0: lane 0 still has Pink and lane 1 has Green
+            Assert.IsTrue(sim.LaunchFromLane(0));
+            sim.Step(0.02f);
+            Assert.AreEqual(1f, sim.SpeedMultiplier, 0.001f);
+
+            // Drain remaining queued cars cleanly across steps
+            for (int step = 0; step < 30; step++)
+            {
+                sim.Step(0.02f);
+            }
+            Assert.IsTrue(sim.LaunchFromLane(0));
+            for (int step = 0; step < 30; step++)
+            {
+                sim.Step(0.02f);
+            }
+            Assert.IsTrue(sim.LaunchFromLane(1));
+
+            // Queue is now empty and track has at least one active car -> 1.5x engaged
+            sim.Step(0.02f);
+            Assert.Greater(sim.TrackCars.Count, 0);
+            Assert.AreEqual(1.5f, sim.SpeedMultiplier, 0.001f);
+        }
+
+        [Test]
+        public void ShutterColumn_PrioritizesKeyColorAndUnlocksOnSettle()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new CarColorType[0],
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Pink },
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Green }
+                },
+                shutters: new[]
+                {
+                    new CarShutterEntry(1, CarColorType.Pink)
+                },
+                levelNumber: 21);
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            bool unlockedFired = false;
+            int unlockedCol = -1;
+            CarColorType unlockedColor = default;
+            sim.OnShutterUnlocked += (c, col, _) =>
+            {
+                unlockedFired = true;
+                unlockedCol = c;
+                unlockedColor = col;
+            };
+
+            sim.LoadLevel(level);
+            Assert.IsTrue(sim.Columns[1].HasShutter);
+            Assert.AreEqual(CarColorType.Pink, sim.Columns[1].ShutterColor);
+
+            // Even with an empty open column 0, Pink must prioritize shuttered column 1
+            Assert.AreEqual(1, sim.FindTargetColumnForColor(CarColorType.Pink));
+            Assert.IsTrue(sim.LaunchFromLane(0));
+
+            for (int step = 0; step < 250; step++)
+            {
+                sim.Step(0.02f);
+            }
+
+            Assert.IsTrue(unlockedFired, "Landing matching Pink car must unlock shuttered column 1.");
+            Assert.AreEqual(1, unlockedCol);
+            Assert.AreEqual(CarColorType.Pink, unlockedColor);
+            Assert.IsFalse(sim.Columns[1].HasShutter);
+        }
+
+        [Test]
+        public void Booster_AirLift_LaunchesBuriedCarAndDetachesLinkPartner()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Pink, CarColorType.Pink, CarColorType.Pink }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Pink, CarColorType.Blue },
+                    new[] { CarColorType.Green }
+                },
+                links: new[]
+                {
+                    new CarLinkPair(0, 1, 1, 0)
+                },
+                levelNumber: 7);
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+
+            Assert.IsTrue(sim.IsBoosterUnlocked(BoosterType.AnyQueue));
+            Assert.IsFalse(sim.IsBoosterUnlocked(BoosterType.AddSlot));
+            int beforeCharges = sim.GetBoosterCharges(BoosterType.AnyQueue);
+            Assert.Greater(beforeCharges, 0);
+
+            Assert.IsTrue(sim.ActivateBooster(BoosterType.AnyQueue));
+            Assert.AreEqual(BoosterType.AnyQueue, sim.ActiveBooster);
+
+            // Air-lift buried Blue car at (lane 0, row 1) and verify linked partner at (lane 1, row 0) detaches
+            Assert.IsTrue(sim.ExecuteAirLiftQueueCar(0, 1));
+            Assert.AreEqual(BoosterType.None, sim.ActiveBooster);
+            Assert.AreEqual(beforeCharges - 1, sim.GetBoosterCharges(BoosterType.AnyQueue));
+            Assert.AreEqual(1, sim.TrackCars.Count);
+            Assert.AreEqual(CarColorType.Blue, sim.TrackCars[0].Color);
+            Assert.AreEqual(-1, sim.QueueLanes[1].Cars[0].LinkGroupId);
+        }
+
+        [Test]
+        public void Booster_AddSlot_ExpandsMaxCapacityAndRescuesFullTrack()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green },
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Pink }
+                },
+                levelNumber: 14);
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+
+            Assert.IsTrue(sim.IsBoosterUnlocked(BoosterType.AddSlot));
+            Assert.AreEqual(5, sim.MaxTrackCapacity);
+
+            for (int l = 0; l < 5; l++)
+            {
+                Assert.IsTrue(sim.LaunchFromLane(l));
+            }
+            // Track is full (5/5), launching 6th car fails
+            Assert.IsFalse(sim.LaunchFromLane(5));
+
+            Assert.IsTrue(sim.ActivateBooster(BoosterType.AddSlot));
+            Assert.AreEqual(6, sim.MaxTrackCapacity);
+            Assert.IsTrue(sim.LaunchFromLane(5));
+        }
+
+        [Test]
+        public void Booster_EjectCol_PopsFrontCarFromOpenLaneAndRejectsShutteredLane()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Pink },
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Blue }
+                },
+                shutters: new[]
+                {
+                    new CarShutterEntry(1, CarColorType.Blue)
+                },
+                levelNumber: 22);
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+
+            Assert.IsTrue(sim.IsBoosterUnlocked(BoosterType.EjectCol));
+            Assert.IsTrue(sim.ActivateBooster(BoosterType.EjectCol));
+            Assert.AreEqual(BoosterType.EjectCol, sim.ActiveBooster);
+
+            // Shuttered column 1 cannot be ejected
+            Assert.IsFalse(sim.ExecuteEjectColumnFront(1));
+            Assert.AreEqual(BoosterType.EjectCol, sim.ActiveBooster);
+
+            // Open column 0 pops front (index 3 -> Pink)
+            Assert.IsTrue(sim.ExecuteEjectColumnFront(0));
+            Assert.AreEqual(BoosterType.None, sim.ActiveBooster);
+            Assert.AreEqual(3, sim.Columns[0].Cars.Count);
+            Assert.AreEqual(1, sim.TrackCars.Count);
+            Assert.AreEqual(CarColorType.Pink, sim.TrackCars[0].Color);
+        }
+
+        [Test]
+        public void ResponsiveCamera_FramesPlayfieldInsideSafeMarginsAcrossAllAspectRatios()
+        {
+            float[] aspects = { 9f / 21f, 9f / 16f, 3f / 4f, 4f / 3f, 16f / 9f, 21f / 9f };
+            const float halfW = 5.16f;
+            const float minZ = -8.25f;
+            const float maxZ = 6.74f;
+            const float maxY = 0.65f;
+
+            GameObject camGo = new GameObject("TestCam");
+            Camera cam = camGo.AddComponent<Camera>();
+            cam.orthographic = false;
+            cam.fieldOfView = 42f;
+
+            try
+            {
+                for (int i = 0; i < aspects.Length; i++)
+                {
+                    float aspect = aspects[i];
+                    float topMargin = aspect > 1f ? 0.11f : 0.10f;
+                    float bottomMargin = aspect > 1f ? 0.21f : 0.18f;
+                    float leftMargin = aspect > 1.5f ? 0.04f : 0f;
+                    float rightMargin = aspect > 1.5f ? 0.04f : 0f;
+
+                    CarDominoGameManager.SolveResponsiveCameraPose(
+                        aspect,
+                        42f,
+                        leftMargin,
+                        rightMargin,
+                        bottomMargin,
+                        topMargin,
+                        halfW,
+                        minZ,
+                        maxZ,
+                        maxY,
+                        out Vector3 camPos,
+                        out Vector3 lookTarget);
+
+                    cam.aspect = aspect;
+                    cam.transform.position = camPos;
+                    cam.transform.LookAt(lookTarget, Vector3.up);
+
+                    for (int ix = 0; ix < 2; ix++)
+                    {
+                        float x = ix == 0 ? -halfW : halfW;
+                        for (int iy = 0; iy < 2; iy++)
+                        {
+                            float y = iy == 0 ? 0f : maxY;
+                            for (int iz = 0; iz < 2; iz++)
+                            {
+                                float z = iz == 0 ? minZ : maxZ;
+                                Vector3 vp = cam.WorldToViewportPoint(new Vector3(x, y, z));
+                                Assert.Greater(vp.z, 1f, $"Aspect {aspect}: corner behind camera");
+                                Assert.GreaterOrEqual(vp.x, leftMargin, $"Aspect {aspect}: corner clipped left ({vp.x})");
+                                Assert.LessOrEqual(vp.x, 1f - rightMargin, $"Aspect {aspect}: corner clipped right ({vp.x})");
+                                Assert.GreaterOrEqual(vp.y, bottomMargin, $"Aspect {aspect}: corner clipped bottom ({vp.y})");
+                                Assert.LessOrEqual(vp.y, 1f - topMargin, $"Aspect {aspect}: corner clipped top ({vp.y})");
+                            }
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(camGo);
+            }
+        }
+
+        [Test]
+        public void LinkedCars_TapBlockedBackCar_ShakesGroupInsteadOfLaunchingFrontCar()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Pink, CarColorType.Pink, CarColorType.Pink }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Red, CarColorType.Blue },
+                    new[] { CarColorType.Pink }
+                },
+                links: new[]
+                {
+                    new CarLinkPair(0, 1, 1, 0)
+                });
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            bool blockedFired = false;
+            sim.OnLaunchBlocked += _ => blockedFired = true;
+            sim.LoadLevel(level);
+
+            // Tapping blocked back-row car (lane 0, row 1) must NOT launch unrelated front car (lane 0, row 0)
+            Assert.IsFalse(sim.TryLaunchCar(0, 1));
+            Assert.IsTrue(blockedFired);
+            Assert.AreEqual(2, sim.QueueLanes[0].Cars.Count);
+            Assert.AreEqual(1, sim.QueueLanes[1].Cars.Count);
+            Assert.AreEqual(0, sim.TrackCars.Count);
+            Assert.Greater(sim.QueueLanes[0].Cars[1].ShakeTimer, 0f);
+            Assert.Greater(sim.QueueLanes[1].Cars[0].ShakeTimer, 0f);
+        }
+
+        [Test]
+        public void LinkedCars_TransitivePairs_MergeIntoSingleThreeCarGroup()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Pink, CarColorType.Pink, CarColorType.Pink },
+                    new[] { CarColorType.Green, CarColorType.Green, CarColorType.Green, CarColorType.Green }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Pink },
+                    new[] { CarColorType.Green }
+                },
+                links: new[]
+                {
+                    new CarLinkPair(0, 0, 1, 0),
+                    new CarLinkPair(1, 0, 2, 0)
+                });
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+
+            int gid = sim.QueueLanes[0].Cars[0].LinkGroupId;
+            Assert.Greater(gid, 0);
+            Assert.AreEqual(gid, sim.QueueLanes[1].Cars[0].LinkGroupId);
+            Assert.AreEqual(gid, sim.QueueLanes[2].Cars[0].LinkGroupId);
+
+            Assert.IsTrue(sim.TryLaunchCar(1, 0));
+            Assert.AreEqual(3, sim.TrackCars.Count);
+            Assert.AreEqual(0, sim.QueueLanes[0].Cars.Count);
+            Assert.AreEqual(0, sim.QueueLanes[1].Cars.Count);
+            Assert.AreEqual(0, sim.QueueLanes[2].Cars.Count);
+        }
+
+        [Test]
+        public void LinkedCars_DelayedPartner_RemainsVisibleAndHoldsTrailingQueue()
+        {
+            CarDominoLevelSO level = CreateMemoryLevel(
+                columns: new[]
+                {
+                    new[] { CarColorType.Blue, CarColorType.Blue, CarColorType.Blue, CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Pink, CarColorType.Pink, CarColorType.Pink }
+                },
+                queue: new[]
+                {
+                    new[] { CarColorType.Blue },
+                    new[] { CarColorType.Pink, CarColorType.Green }
+                },
+                links: new[]
+                {
+                    new CarLinkPair(0, 0, 1, 0)
+                });
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(level);
+            float partnerStartZ = sim.QueueLanes[1].Cars[0].Z;
+            float trailingStartZ = sim.QueueLanes[1].Cars[1].Z;
+
+            Assert.IsTrue(sim.TryLaunchCar(0, 0));
+            Assert.AreEqual(2, sim.TrackCars.Count);
+            Assert.GreaterOrEqual(sim.TrackCars[0].T, 0f);
+            Assert.GreaterOrEqual(sim.TrackCars[1].T, 0f);
+            Assert.Greater(sim.TrackCars[1].LaunchDelay, 0f);
+            Assert.Greater(sim.TrackCars[1].LaunchLinkGroupId, 0);
+            Assert.Greater(sim.QueueLanes[1].Cars[0].HoldTimer, 0f);
+
+            // Advance slightly while partner 2 is still waiting to pull out -> trailing car stays held cleanly behind partnerStartZ
+            sim.Step(0.02f);
+            Assert.AreEqual(trailingStartZ, sim.QueueLanes[1].Cars[0].Z, 0.0001f);
+            Assert.AreEqual(partnerStartZ, sim.TrackCars[1].Position.z, 0.0001f);
+        }
+
+        [Test]
+        public void DeepQueueLayout_SixRowsScaleWithoutOverlapAndFitBounds()
+        {
+            RTLevelSOHolder holder = AssetDatabase.LoadAssetAtPath<RTLevelSOHolder>("Assets/Resources/RTLevelSOHolder.asset");
+            Assert.IsNotNull(holder);
+            Assert.AreEqual(30, holder.levels.Count);
+
+            CarDominoLevelSO lvl15 = holder.levels[14] as CarDominoLevelSO;
+            CarDominoLevelSO lvl20 = holder.levels[19] as CarDominoLevelSO;
+            CarDominoLevelSO lvl30 = holder.levels[29] as CarDominoLevelSO;
+            Assert.IsNotNull(lvl15);
+            Assert.IsNotNull(lvl20);
+            Assert.IsNotNull(lvl30);
+            Assert.AreEqual("THE GAUNTLET", lvl15.LevelTitle);
+            Assert.AreEqual("PRESSURE COOKER", lvl20.LevelTitle);
+            Assert.AreEqual("ULTIMATE FINALE", lvl30.LevelTitle);
+
+            CarDominoSimulation sim = new CarDominoSimulation();
+            sim.LoadLevel(lvl20);
+
+            DominoWorldLayout layout = sim.Layout;
+            Assert.AreEqual(6, layout.MaxQueueDepth);
+            Assert.Greater(layout.QueueRowStep, layout.QueueCarLength, "3D Option A spacing must prevent bumper overlap.");
+            float deepestZ = sim.QueueLanes[0].Cars[5].Z;
+            Assert.Greater(deepestZ, -10.5f, "6-row queue must compress tightly without excessive Z extension.");
+            Assert.AreEqual(40, sim.TotalInitialCars);
+
+            sim.LoadLevel(lvl30);
+            Assert.AreEqual(50, sim.TotalInitialCars);
+        }
+
         // ========================= PRIVATE METHODS =======================
 
         private static CarDominoLevelSO CreateMemoryLevel(
@@ -225,7 +645,9 @@ namespace CarDominoLoop.Tests
             CarColorType[][] queue,
             CarLinkPair[] links = null,
             CarGridCoordinate[] mysteryCols = null,
-            CarGridCoordinate[] mysteryQueue = null)
+            CarGridCoordinate[] mysteryQueue = null,
+            CarShutterEntry[] shutters = null,
+            int levelNumber = 1)
         {
             CarDominoLevelSO so = ScriptableObject.CreateInstance<CarDominoLevelSO>();
             List<CarLaneDefinition> colDefs = new List<CarLaneDefinition>();
@@ -245,14 +667,15 @@ namespace CarDominoLoop.Tests
             }
 
             so.SetImportedData(
-                1,
+                levelNumber,
                 "TEST",
                 5,
                 colDefs,
                 qDefs,
                 links != null ? new List<CarLinkPair>(links) : new List<CarLinkPair>(),
                 mysteryCols != null ? new List<CarGridCoordinate>(mysteryCols) : new List<CarGridCoordinate>(),
-                mysteryQueue != null ? new List<CarGridCoordinate>(mysteryQueue) : new List<CarGridCoordinate>());
+                mysteryQueue != null ? new List<CarGridCoordinate>(mysteryQueue) : new List<CarGridCoordinate>(),
+                shutters != null ? new List<CarShutterEntry>(shutters) : new List<CarShutterEntry>());
 
             return so;
         }

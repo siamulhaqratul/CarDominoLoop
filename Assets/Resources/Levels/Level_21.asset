@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   difficulty_Type: 2
   _levelNumber: 21
-  _levelTitle: MIRROR LANES
+  _levelTitle: SHUTTER LANES!
   _maxTrackCapacity: 5
   _columns:
   - _cars: 0400000002000000040000000300000004000000
@@ -23,9 +23,9 @@ MonoBehaviour:
   - _cars: 0600000005000000060000000700000006000000
   - _cars: 0500000007000000050000000400000007000000
   _queueLanes:
-  - _cars: 0400000007000000
-  - _cars: 0200000005000000
-  - _cars: 07000000
+  - _cars: 040000000700000001000000000000000100000000000000
+  - _cars: 020000000500000001000000000000000100000000000000
+  - _cars: 070000000100000000000000
   _links:
   - _laneA: 0
     _rowA: 0
@@ -35,6 +35,14 @@ MonoBehaviour:
     _rowA: 1
     _laneB: 2
     _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 1
+    _rowB: 3
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 3
@@ -44,10 +52,15 @@ MonoBehaviour:
     _rowIndex: 3
   - _laneIndex: 3
     _rowIndex: 3
-  - _laneIndex: 4
-    _rowIndex: 3
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 0
   - _laneIndex: 2
     _rowIndex: 0
+  - _laneIndex: 0
+    _rowIndex: 4
+  - _laneIndex: 1
+    _rowIndex: 5
+  _shutters:
+  - _columnIndex: 4
+    _unlockColor: 5

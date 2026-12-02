@@ -123,7 +123,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &321311661
+--- !u!1 &55114396
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -131,34 +131,132 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 321311662}
+  - component: {fileID: 55114398}
+  - component: {fileID: 55114397}
   m_Layer: 0
-  m_Name: GameplayWorld
+  m_Name: CarDominoUIManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &321311662
+--- !u!114 &55114397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 55114396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e95d10fe303e473cace2d89e0bca17a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentGameState: 0
+  _fontAsset: {fileID: 11400000, guid: 542ca62fbee2e6f45acd353095d7806a, type: 2}
+--- !u!4 &55114398
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 321311661}
+  m_GameObject: {fileID: 55114396}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2116230302}
-  - {fileID: 675943486}
-  - {fileID: 1440003116}
-  - {fileID: 1103398469}
-  - {fileID: 695204365}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &122429246
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 122429247}
+  - component: {fileID: 122429248}
+  m_Layer: 0
+  m_Name: ShutterLaneView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &122429247
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122429246}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779400325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &122429248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 122429246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc0fe4fe659c640ce90eaf6c0e3ceecc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &285013082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 285013083}
+  - component: {fileID: 285013084}
+  m_Layer: 0
+  m_Name: VenetianDioramaView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &285013083
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285013082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779400325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &285013084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 285013082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8adb409e4510493787b024b3f7a6300, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -296,6 +394,50 @@ MonoBehaviour:
     m_MipBias: 0
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
+--- !u!1 &377871259
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 377871260}
+  - component: {fileID: 377871261}
+  m_Layer: 0
+  m_Name: LinkRodView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &377871260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377871259}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 779400325}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &377871261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377871259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87838b308097b450699649bdb2b04c5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -414,7 +556,7 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 1
---- !u!1 &464536507
+--- !u!1 &779400324
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -422,45 +564,36 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 464536509}
-  - component: {fileID: 464536508}
+  - component: {fileID: 779400325}
   m_Layer: 0
-  m_Name: CarDominoUIManager
+  m_Name: GameplayWorld
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &464536508
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 464536507}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5e95d10fe303e473cace2d89e0bca17a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  currentGameState: 0
-  _fontAsset: {fileID: 11400000, guid: 542ca62fbee2e6f45acd353095d7806a, type: 2}
---- !u!4 &464536509
+--- !u!4 &779400325
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 464536507}
+  m_GameObject: {fileID: 779400324}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 992589666}
+  - {fileID: 1283507344}
+  - {fileID: 122429247}
+  - {fileID: 377871260}
+  - {fileID: 285013083}
+  - {fileID: 1885830150}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &675943485
+--- !u!1 &992589665
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -468,43 +601,43 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 675943486}
-  - component: {fileID: 675943487}
+  - component: {fileID: 992589666}
+  - component: {fileID: 992589667}
   m_Layer: 0
-  m_Name: ParkingLotView
+  m_Name: ConveyorTrackView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &675943486
+--- !u!4 &992589666
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675943485}
+  m_GameObject: {fileID: 992589665}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 321311662}
+  m_Father: {fileID: 779400325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &675943487
+--- !u!114 &992589667
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675943485}
+  m_GameObject: {fileID: 992589665}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 768deedde90d5488c9531f679c8b80f8, type: 3}
+  m_Script: {fileID: 11500000, guid: 17b9c20e687324656b6e417fb3b1d3c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &695204363
+--- !u!1 &1273710187
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -512,52 +645,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 695204365}
-  - component: {fileID: 695204364}
-  m_Layer: 0
-  m_Name: CarDominoEffectsView
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &695204364
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 695204363}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 710583f76f2a54e0aa41bfc6081e7860, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!4 &695204365
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 695204363}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 321311662}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &979951973
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 979951975}
-  - component: {fileID: 979951974}
+  - component: {fileID: 1273710189}
+  - component: {fileID: 1273710188}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -565,13 +654,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &979951974
+--- !u!114 &1273710188
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 979951973}
+  m_GameObject: {fileID: 1273710187}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 10511f5007b5b4e73bd00701c6bb3d56, type: 3}
@@ -579,6 +668,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentGameState: 0
   gameplayData:
+    celebratedMilestones: []
     currentLevelNumber: 0
     version: 
     gameSettingData:
@@ -597,23 +687,24 @@ MonoBehaviour:
   rtLevelSOHolder: {fileID: 0}
   debugModeOn: 0
   debugLevelSO: {fileID: 0}
-  gameConfig: {fileID: 11400000, guid: e2226efbfb076a74bb7361760c32aec3, type: 2}
+  gameConfig: {fileID: 0}
   centralColorSO: {fileID: 11400000, guid: b6f34bebe336f554e91cad378a48e179, type: 2}
   _colorPalette: {fileID: 11400000, guid: de71ff6bf6bc14a23ad425124793cfbf, type: 2}
-  _trackView: {fileID: 2116230303}
-  _parkingLotView: {fileID: 675943487}
-  _linkRodView: {fileID: 1440003117}
-  _dioramaView: {fileID: 1103398470}
-  _effectsView: {fileID: 695204364}
-  _audioController: {fileID: 1798691083}
-  _uiManager: {fileID: 464536508}
---- !u!4 &979951975
+  _trackView: {fileID: 992589667}
+  _parkingLotView: {fileID: 1283507345}
+  _shutterView: {fileID: 122429248}
+  _linkRodView: {fileID: 377871261}
+  _dioramaView: {fileID: 285013084}
+  _effectsView: {fileID: 1885830149}
+  _audioController: {fileID: 1687859237}
+  _uiManager: {fileID: 55114397}
+--- !u!4 &1273710189
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 979951973}
+  m_GameObject: {fileID: 1273710187}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -622,7 +713,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1103398468
+--- !u!1 &1283507343
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -630,43 +721,43 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1103398469}
-  - component: {fileID: 1103398470}
+  - component: {fileID: 1283507344}
+  - component: {fileID: 1283507345}
   m_Layer: 0
-  m_Name: VenetianDioramaView
+  m_Name: ParkingLotView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1103398469
+--- !u!4 &1283507344
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1103398468}
+  m_GameObject: {fileID: 1283507343}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 321311662}
+  m_Father: {fileID: 779400325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1103398470
+--- !u!114 &1283507345
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1103398468}
+  m_GameObject: {fileID: 1283507343}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d8adb409e4510493787b024b3f7a6300, type: 3}
+  m_Script: {fileID: 11500000, guid: 768deedde90d5488c9531f679c8b80f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &1440003115
+--- !u!1 &1687859236
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -674,52 +765,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1440003116}
-  - component: {fileID: 1440003117}
-  m_Layer: 0
-  m_Name: LinkRodView
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1440003116
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1440003115}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 321311662}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1440003117
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1440003115}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87838b308097b450699649bdb2b04c5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!1 &1798691082
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1798691084}
-  - component: {fileID: 1798691083}
+  - component: {fileID: 1687859238}
+  - component: {fileID: 1687859237}
   m_Layer: 0
   m_Name: CarDominoAudioController
   m_TagString: Untagged
@@ -727,13 +774,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1798691083
+--- !u!114 &1687859237
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1798691082}
+  m_GameObject: {fileID: 1687859236}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90b206b9f82f34b47a82ae0e40c9c1d8, type: 3}
@@ -744,19 +791,20 @@ MonoBehaviour:
   _linkedLaunchClip: {fileID: 8300000, guid: eaff84d1cc36d4a2db4270f0e812e84f, type: 3}
   _popOutClip: {fileID: 8300000, guid: 0c83ad80287654bf0a7642167eb0334d, type: 3}
   _mysteryRevealClip: {fileID: 8300000, guid: 169f2142ed8c54d84bcf002045c948ef, type: 3}
+  _powerupUnlockClip: {fileID: 8300000, guid: 0c48e0a8390da4e5caf0a2464d64a593, type: 3}
   _carEnterClip: {fileID: 8300000, guid: 248a071b4b7604e149fed3dfab8d728a, type: 3}
   _laneClearClip: {fileID: 8300000, guid: dc61d8ca5bd854d80ba45db23f23f1ad, type: 3}
   _blockedClip: {fileID: 8300000, guid: 7e29e1af962064e279e0dbeb7d009fef, type: 3}
   _winClip: {fileID: 8300000, guid: f5e6814684b124fb1b1793b05b097379, type: 3}
   _loseClip: {fileID: 8300000, guid: 88ea99aba2db84770b14099f0ea41ad4, type: 3}
   _bgmClip: {fileID: 8300000, guid: 8c92bd448b5af4d03ba11393e0fe0325, type: 3}
---- !u!4 &1798691084
+--- !u!4 &1687859238
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1798691082}
+  m_GameObject: {fileID: 1687859236}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -765,7 +813,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2116230301
+--- !u!1 &1885830148
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -773,42 +821,42 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2116230302}
-  - component: {fileID: 2116230303}
+  - component: {fileID: 1885830150}
+  - component: {fileID: 1885830149}
   m_Layer: 0
-  m_Name: ConveyorTrackView
+  m_Name: CarDominoEffectsView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2116230302
+--- !u!114 &1885830149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1885830148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 710583f76f2a54e0aa41bfc6081e7860, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!4 &1885830150
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2116230301}
+  m_GameObject: {fileID: 1885830148}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 321311662}
+  m_Father: {fileID: 779400325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2116230303
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2116230301}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17b9c20e687324656b6e417fb3b1d3c0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &87265493593884310
 Transform:
   m_ObjectHideFlags: 0
@@ -1076,7 +1124,7 @@ SceneRoots:
   - {fileID: 8734090470340117229}
   - {fileID: 1948959994188177578}
   - {fileID: 139126755102380131}
-  - {fileID: 321311662}
-  - {fileID: 1798691084}
-  - {fileID: 464536509}
-  - {fileID: 979951975}
+  - {fileID: 779400325}
+  - {fileID: 1687859238}
+  - {fileID: 55114398}
+  - {fileID: 1273710189}

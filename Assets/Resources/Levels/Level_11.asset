@@ -17,21 +17,32 @@ MonoBehaviour:
   _levelTitle: MYSTERY CARS!
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 0400000004000000040000000200000003000000
-  - _cars: 0200000002000000020000000300000006000000
-  - _cars: 0300000003000000030000000600000004000000
-  - _cars: 060000000600000006000000
+  - _cars: 0400000004000000040000000200000005000000
+  - _cars: 0200000002000000020000000300000001000000
+  - _cars: 0300000003000000030000000600000000000000
+  - _cars: 0600000006000000060000000500000001000000
+  - _cars: 0500000005000000010000000000000000000000
   _queueLanes:
-  - _cars: 04000000
-  - _cars: 02000000
-  _links: []
+  - _cars: 040000000300000006000000
+  - _cars: 020000000100000000000000
+  - _cars: 04000000010000000000000005000000
+  _links:
+  - _laneA: 0
+    _rowA: 0
+    _laneB: 1
+    _rowB: 0
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 4
   - _laneIndex: 1
+    _rowIndex: 4
+  - _laneIndex: 2
     _rowIndex: 4
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 0
   - _laneIndex: 1
     _rowIndex: 0
+  - _laneIndex: 2
+    _rowIndex: 1
+  _shutters: []

@@ -68,8 +68,8 @@ namespace RatulFramework.Utility
             rtTools = Instance;
             gameplayData = this.gameplayData;
             rtLevelSOHolder = this.rtLevelSOHolder;
-            hotkeyManager.OnEnable();
-            audioManager.OnEnable();
+            if (hotkeyManager != null) hotkeyManager.OnEnable();
+            if (audioManager != null) audioManager.OnEnable();
         }
 
         #endregion  Singleton Pattern

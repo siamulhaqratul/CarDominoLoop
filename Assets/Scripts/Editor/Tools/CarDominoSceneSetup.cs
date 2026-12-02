@@ -75,6 +75,7 @@ namespace CarDominoLoop.Editor
             GameObject worldRoot = new GameObject("GameplayWorld");
             ConveyorTrackView trackView = CreateChild<ConveyorTrackView>(worldRoot.transform, "ConveyorTrackView");
             ParkingLotView parkingLotView = CreateChild<ParkingLotView>(worldRoot.transform, "ParkingLotView");
+            ShutterLaneView shutterView = CreateChild<ShutterLaneView>(worldRoot.transform, "ShutterLaneView");
             LinkRodView linkRodView = CreateChild<LinkRodView>(worldRoot.transform, "LinkRodView");
             VenetianDioramaView dioramaView = CreateChild<VenetianDioramaView>(worldRoot.transform, "VenetianDioramaView");
             CarDominoEffectsView effectsView = CreateChild<CarDominoEffectsView>(worldRoot.transform, "CarDominoEffectsView");
@@ -87,6 +88,7 @@ namespace CarDominoLoop.Editor
             AssignClip(audioSo, "_linkedLaunchClip", "Assets/Resources/Audio/sfx_launch_linked.wav");
             AssignClip(audioSo, "_popOutClip", "Assets/Resources/Audio/sfx_pop_out.wav");
             AssignClip(audioSo, "_mysteryRevealClip", "Assets/Resources/Audio/sfx_mystery_reveal.wav");
+            AssignClip(audioSo, "_powerupUnlockClip", "Assets/Resources/Audio/sfx_powerup_unlock.wav");
             AssignClip(audioSo, "_carEnterClip", "Assets/Resources/Audio/sfx_car_enter.wav");
             AssignClip(audioSo, "_laneClearClip", "Assets/Resources/Audio/sfx_lane_clear.wav");
             AssignClip(audioSo, "_blockedClip", "Assets/Resources/Audio/sfx_blocked.wav");
@@ -115,6 +117,7 @@ namespace CarDominoLoop.Editor
             gmSo.FindProperty("_colorPalette").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CarColorPaletteSO>(CAR_PALETTE_PATH);
             gmSo.FindProperty("_trackView").objectReferenceValue = trackView;
             gmSo.FindProperty("_parkingLotView").objectReferenceValue = parkingLotView;
+            gmSo.FindProperty("_shutterView").objectReferenceValue = shutterView;
             gmSo.FindProperty("_linkRodView").objectReferenceValue = linkRodView;
             gmSo.FindProperty("_dioramaView").objectReferenceValue = dioramaView;
             gmSo.FindProperty("_effectsView").objectReferenceValue = effectsView;

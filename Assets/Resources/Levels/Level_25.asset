@@ -17,45 +17,53 @@ MonoBehaviour:
   _levelTitle: ZIPPER LANE
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 0200000004000000020000000700000002000000
-  - _cars: 0400000003000000040000000700000004000000
-  - _cars: 0300000006000000030000000500000003000000
-  - _cars: 0600000001000000060000000500000006000000
-  - _cars: 0100000002000000010000000700000001000000
+  - _cars: 0200000002000000020000000200000006000000
+  - _cars: 0400000004000000040000000400000001000000
+  - _cars: 0300000003000000030000000300000007000000
+  - _cars: 0600000006000000060000000600000005000000
+  - _cars: 0100000001000000010000000100000000000000
   _queueLanes:
-  - _cars: 0200000005000000
-  - _cars: 0400000007000000
-  - _cars: 0300000005000000
-  - _cars: 0600000007000000
-  - _cars: 0100000005000000
+  - _cars: 0200000007000000050000000000000002000000
+  - _cars: 0400000007000000050000000000000002000000
+  - _cars: 0300000007000000050000000000000002000000
+  - _cars: 0700000005000000000000000200000002000000
   _links:
   - _laneA: 0
     _rowA: 0
     _laneB: 1
     _rowB: 0
+  - _laneA: 0
+    _rowA: 1
+    _laneB: 1
+    _rowB: 1
   - _laneA: 2
-    _rowA: 0
-    _laneB: 3
-    _rowB: 0
-  - _laneA: 1
     _rowA: 1
     _laneB: 3
-    _rowB: 1
+    _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
   _mysteryColumns:
   - _laneIndex: 0
-    _rowIndex: 1
+    _rowIndex: 4
   - _laneIndex: 1
-    _rowIndex: 1
+    _rowIndex: 4
   - _laneIndex: 2
-    _rowIndex: 1
-  - _laneIndex: 3
-    _rowIndex: 1
-  - _laneIndex: 4
-    _rowIndex: 1
+    _rowIndex: 4
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 1
   - _laneIndex: 2
     _rowIndex: 1
-  - _laneIndex: 4
-    _rowIndex: 0
+  - _laneIndex: 1
+    _rowIndex: 2
+  - _laneIndex: 3
+    _rowIndex: 1
+  - _laneIndex: 0
+    _rowIndex: 3
+  _shutters:
+  - _columnIndex: 3
+    _unlockColor: 6
+  - _columnIndex: 4
+    _unlockColor: 1

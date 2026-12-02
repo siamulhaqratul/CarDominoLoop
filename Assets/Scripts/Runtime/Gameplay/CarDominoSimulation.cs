@@ -19,6 +19,14 @@ namespace CarDominoLoop
         Lost = 2
     }
 
+    public enum BoosterType
+    {
+        None = 0,
+        AnyQueue = 1,
+        AddSlot = 2,
+        EjectCol = 3
+    }
+
     public struct DominoWorldLayout
     {
         public float RoadCenterX;
@@ -41,6 +49,7 @@ namespace CarDominoLoop
         public float QueueCarWidth;
         public float QueueCarLength;
         public float QueueRowStep;
+        public int MaxQueueDepth;
         public float MinTrackGap;
         public Vector3 BadgePosition;
     }
@@ -63,7 +72,11 @@ namespace CarDominoLoop
         public CarColorType HighlightColor;
         public bool IsTargeted;
         public CarColorType TargetedColor;
+        public CarColorType? ShutterColor;
+        public float ShutterProgress;
         public readonly List<SimParkedCar> Cars = new List<SimParkedCar>();
+
+        public bool HasShutter => ShutterColor.HasValue;
     }
 
     public class SimQueueCar
@@ -74,6 +87,7 @@ namespace CarDominoLoop
         public float Z;
         public float TargetZ;
         public float ShakeTimer;
+        public float HoldTimer;
         public int LinkGroupId = -1;
     }
 
@@ -101,6 +115,8 @@ namespace CarDominoLoop
         public float Speed;
         public int TargetCol = -1;
         public float PuffTimer;
+        public float LaunchDelay;
+        public int LaunchLinkGroupId = -1;
     }
 
     public class SimExitingCar
@@ -133,6 +149,12 @@ namespace CarDominoLoop
         private const float TRAFFIC_JAM_DURATION = 2.2f;
         private const float COMBO_WINDOW = 1.6f;
         private const float PUFF_INTERVAL = 0.075f;
+        private const float AUTO_FAST_FORWARD_MULT = 1.5f;
+        private const int AIR_LIFT_UNLOCK_LEVEL = 7;
+        private const int ADD_SLOT_UNLOCK_LEVEL = 14;
+        private const int EJECT_UNLOCK_LEVEL = 22;
+        private const int MAX_EXPANDED_TRACK = 7;
+        private const int STARTING_BOOSTER_CHARGES = 2;
 
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
@@ -144,6 +166,7 @@ namespace CarDominoLoop
         private RoundedLoopTrack _track;
         private DominoWorldLayout _layout;
         private GamePlayStatus _status = GamePlayStatus.Playing;
+        private int _levelNumber = 1;
         private int _maxTrackCapacity = 5;
         private int _nextCarId = 1;
         private int _totalInitialCars = 1;
@@ -153,6 +176,10 @@ namespace CarDominoLoop
         private float _jamTimer;
         private float _speedMultiplier = 1f;
         private bool _tutorialDone;
+        private BoosterType _activeBooster = BoosterType.None;
+        private int _airLiftCharges = STARTING_BOOSTER_CHARGES;
+        private int _addSlotCharges = STARTING_BOOSTER_CHARGES;
+        private int _ejectCharges = STARTING_BOOSTER_CHARGES;
 
         // =========================== PROPERTIES ==========================
 
@@ -163,17 +190,18 @@ namespace CarDominoLoop
         public RoundedLoopTrack Track => _track;
         public DominoWorldLayout Layout => _layout;
         public GamePlayStatus Status => _status;
+        public int LevelNumber => _levelNumber;
         public int MaxTrackCapacity => _maxTrackCapacity;
         public int TotalInitialCars => _totalInitialCars;
         public int ClearedCarsCount => _clearedCarsCount;
         public int ComboCount => _comboCount;
         public float ProgressNormalized => _totalInitialCars > 0 ? Mathf.Clamp01((float)_clearedCarsCount / _totalInitialCars) : 0f;
-        public float SpeedMultiplier
-        {
-            get => _speedMultiplier;
-            set => _speedMultiplier = value;
-        }
+        public float SpeedMultiplier => _speedMultiplier;
         public bool TutorialDone => _tutorialDone;
+        public BoosterType ActiveBooster => _activeBooster;
+        public int AirLiftCharges => _airLiftCharges;
+        public int AddSlotCharges => _addSlotCharges;
+        public int EjectCharges => _ejectCharges;
 
         // ============================ EVENTS =============================
 
@@ -182,11 +210,16 @@ namespace CarDominoLoop
         public event Action<SimTrackCar> OnMysteryRevealed;
         public event Action<int> OnCarEnteredColumn;
         public event Action<int, CarColorType, int, Vector3> OnColumnCleared;
+        public event Action<int, CarColorType, Vector3> OnShutterUnlocked;
         public event Action<bool> OnLaunchBlocked;
         public event Action<Vector3, Vector3> OnLaunchRipple;
         public event Action<Vector3, Vector3> OnExhaustPuff;
         public event Action<float> OnProgressUpdated;
         public event Action OnBadgeChanged;
+        public event Action OnBoosterStateChanged;
+        public event Action<int> OnSlotExpanded;
+        public event Action<Vector3, CarColorType> OnAirLifted;
+        public event Action<Vector3, CarColorType> OnColumnEjected;
         public event Action OnGameWon;
         public event Action OnGameLost;
 
@@ -200,15 +233,36 @@ namespace CarDominoLoop
             _exitingCars.Clear();
 
             _status = GamePlayStatus.Playing;
+            _levelNumber = Mathf.Max(1, levelData.LevelNumber);
             _maxTrackCapacity = levelData.MaxTrackCapacity;
             _nextCarId = 1;
             _clearedCarsCount = 0;
             _comboCount = 0;
             _comboTimer = 0f;
             _jamTimer = 0f;
+            _speedMultiplier = 1f;
             _tutorialDone = false;
+            _activeBooster = BoosterType.None;
+            _airLiftCharges = STARTING_BOOSTER_CHARGES;
+            _addSlotCharges = STARTING_BOOSTER_CHARGES;
+            _ejectCharges = STARTING_BOOSTER_CHARGES;
 
-            ComputeLayout(levelData.Columns.Count, levelData.QueueLanes.Count);
+            int maxQueueDepth = 1;
+            for (int laneIdx = 0; laneIdx < levelData.QueueLanes.Count; laneIdx++)
+            {
+                maxQueueDepth = Mathf.Max(maxQueueDepth, levelData.QueueLanes[laneIdx].Cars.Count);
+            }
+
+            ComputeLayout(levelData.Columns.Count, levelData.QueueLanes.Count, maxQueueDepth);
+
+            Dictionary<int, CarColorType> shutterMap = new Dictionary<int, CarColorType>();
+            if (levelData.Shutters != null)
+            {
+                for (int i = 0; i < levelData.Shutters.Count; i++)
+                {
+                    shutterMap[levelData.Shutters[i].ColumnIndex] = levelData.Shutters[i].UnlockColor;
+                }
+            }
 
             HashSet<long> mysteryColSet = new HashSet<long>();
             for (int i = 0; i < levelData.MysteryColumns.Count; i++)
@@ -222,9 +276,12 @@ namespace CarDominoLoop
             {
                 IReadOnlyList<CarColorType> colColors = levelData.Columns[colIdx].Cars;
                 totalCars += colColors.Count;
+                bool hasShutter = shutterMap.TryGetValue(colIdx, out CarColorType shutterCol);
                 SimColumn col = new SimColumn
                 {
-                    X = _layout.LotLeft + _layout.ColSpacing * (colIdx + 0.5f)
+                    X = _layout.LotLeft + _layout.ColSpacing * (colIdx + 0.5f),
+                    ShutterColor = hasShutter ? shutterCol : (CarColorType?)null,
+                    ShutterProgress = hasShutter ? 1f : 0f
                 };
 
                 for (int rowIdx = 0; rowIdx < colColors.Count; rowIdx++)
@@ -280,17 +337,265 @@ namespace CarDominoLoop
                 _queueLanes.Add(lane);
             }
 
+            int nextGroupId = 1;
             for (int pairIdx = 0; pairIdx < levelData.Links.Count; pairIdx++)
             {
                 CarLinkPair pair = levelData.Links[pairIdx];
-                int groupId = pairIdx + 1;
-                AssignLinkGroup(pair.LaneA, pair.RowA, groupId);
-                AssignLinkGroup(pair.LaneB, pair.RowB, groupId);
+                MergeLinkGroup(pair.LaneA, pair.RowA, pair.LaneB, pair.RowB, ref nextGroupId);
             }
 
             _totalInitialCars = Mathf.Max(1, totalCars);
             OnProgressUpdated?.Invoke(0f);
             OnBadgeChanged?.Invoke();
+            OnBoosterStateChanged?.Invoke();
+        }
+
+        public bool IsBoosterUnlocked(BoosterType booster)
+        {
+            switch (booster)
+            {
+                case BoosterType.AnyQueue:
+                    return _levelNumber >= AIR_LIFT_UNLOCK_LEVEL;
+                case BoosterType.AddSlot:
+                    return _levelNumber >= ADD_SLOT_UNLOCK_LEVEL;
+                case BoosterType.EjectCol:
+                    return _levelNumber >= EJECT_UNLOCK_LEVEL;
+                default:
+                    return false;
+            }
+        }
+
+        public int GetBoosterCharges(BoosterType booster)
+        {
+            switch (booster)
+            {
+                case BoosterType.AnyQueue:
+                    return _airLiftCharges;
+                case BoosterType.AddSlot:
+                    return _addSlotCharges;
+                case BoosterType.EjectCol:
+                    return _ejectCharges;
+                default:
+                    return 0;
+            }
+        }
+
+        public void CancelActiveBooster()
+        {
+            if (_activeBooster != BoosterType.None)
+            {
+                _activeBooster = BoosterType.None;
+                OnBoosterStateChanged?.Invoke();
+            }
+        }
+
+        public bool ActivateBooster(BoosterType mode)
+        {
+            if (_status != GamePlayStatus.Playing || !IsBoosterUnlocked(mode))
+            {
+                OnLaunchBlocked?.Invoke(false);
+                return false;
+            }
+
+            if (_activeBooster == mode)
+            {
+                _activeBooster = BoosterType.None;
+                OnBoosterStateChanged?.Invoke();
+                return true;
+            }
+
+            if (mode == BoosterType.AddSlot)
+            {
+                if (_addSlotCharges <= 0 || _maxTrackCapacity >= MAX_EXPANDED_TRACK)
+                {
+                    OnLaunchBlocked?.Invoke(false);
+                    return false;
+                }
+
+                _addSlotCharges--;
+                _maxTrackCapacity++;
+                _jamTimer = 0f;
+                _activeBooster = BoosterType.None;
+                OnSlotExpanded?.Invoke(_maxTrackCapacity);
+                OnBadgeChanged?.Invoke();
+                OnBoosterStateChanged?.Invoke();
+                return true;
+            }
+
+            if (mode == BoosterType.AnyQueue)
+            {
+                if (_airLiftCharges <= 0 || IsQueueEmpty() || _trackCars.Count >= _maxTrackCapacity)
+                {
+                    OnLaunchBlocked?.Invoke(_trackCars.Count >= _maxTrackCapacity);
+                    return false;
+                }
+
+                _activeBooster = BoosterType.AnyQueue;
+                OnBoosterStateChanged?.Invoke();
+                return true;
+            }
+
+            if (mode == BoosterType.EjectCol)
+            {
+                if (_ejectCharges <= 0 || !HasOpenNonEmptyColumn() || _trackCars.Count >= _maxTrackCapacity)
+                {
+                    OnLaunchBlocked?.Invoke(_trackCars.Count >= _maxTrackCapacity);
+                    return false;
+                }
+
+                _activeBooster = BoosterType.EjectCol;
+                OnBoosterStateChanged?.Invoke();
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool ExecuteAirLiftQueueCar(int laneIdx, int rowIdx)
+        {
+            if (_status != GamePlayStatus.Playing || laneIdx < 0 || laneIdx >= _queueLanes.Count)
+            {
+                return false;
+            }
+
+            SimQueueLane lane = _queueLanes[laneIdx];
+            if (rowIdx < 0 || rowIdx >= lane.Cars.Count)
+            {
+                return false;
+            }
+
+            if (_trackCars.Count >= _maxTrackCapacity || _airLiftCharges <= 0)
+            {
+                _activeBooster = BoosterType.None;
+                OnBoosterStateChanged?.Invoke();
+                OnLaunchBlocked?.Invoke(_trackCars.Count >= _maxTrackCapacity);
+                return false;
+            }
+
+            SimQueueCar car = lane.Cars[rowIdx];
+            lane.Cars.RemoveAt(rowIdx);
+
+            if (car.LinkGroupId != -1)
+            {
+                int remaining = 0;
+                SimQueueCar lonePartner = null;
+                for (int l = 0; l < _queueLanes.Count; l++)
+                {
+                    List<SimQueueCar> cars = _queueLanes[l].Cars;
+                    for (int r = 0; r < cars.Count; r++)
+                    {
+                        if (cars[r].LinkGroupId == car.LinkGroupId)
+                        {
+                            remaining++;
+                            lonePartner = cars[r];
+                        }
+                    }
+                }
+
+                if (remaining == 1 && lonePartner != null)
+                {
+                    lonePartner.LinkGroupId = -1;
+                }
+            }
+
+            for (int r = 0; r < lane.Cars.Count; r++)
+            {
+                lane.Cars[r].TargetZ = _layout.QueueTopZ - r * _layout.QueueRowStep;
+            }
+
+            _airLiftCharges--;
+            _activeBooster = BoosterType.None;
+            _tutorialDone = true;
+
+            Vector3 startPos = new Vector3(lane.X, 0f, car.Z);
+            _track.Sample(0f, out Vector3 entryPos, out _);
+
+            _trackCars.Add(new SimTrackCar
+            {
+                Id = car.Id,
+                Color = car.Color,
+                IsMystery = car.IsMystery,
+                RevealFlash = 0f,
+                Phase = CarTransitPhase.Launching,
+                T = 0f,
+                StartPos = startPos,
+                EndPos = entryPos,
+                Position = startPos,
+                Forward = Vector3.forward,
+                S = 0f,
+                PrevS = 0f,
+                Speed = BASE_TRACK_SPEED,
+                TargetCol = -1,
+                PuffTimer = 0f
+            });
+
+            OnAirLifted?.Invoke(startPos, car.Color);
+            OnBadgeChanged?.Invoke();
+            OnBoosterStateChanged?.Invoke();
+            return true;
+        }
+
+        public bool ExecuteEjectColumnFront(int colIdx)
+        {
+            if (_status != GamePlayStatus.Playing || colIdx < 0 || colIdx >= _columns.Count)
+            {
+                return false;
+            }
+
+            SimColumn col = _columns[colIdx];
+            if (col.Cars.Count == 0 || col.HasShutter)
+            {
+                return false;
+            }
+
+            if (_trackCars.Count >= _maxTrackCapacity || _ejectCharges <= 0)
+            {
+                _activeBooster = BoosterType.None;
+                OnBoosterStateChanged?.Invoke();
+                OnLaunchBlocked?.Invoke(_trackCars.Count >= _maxTrackCapacity);
+                return false;
+            }
+
+            int lastIdx = col.Cars.Count - 1;
+            SimParkedCar popped = col.Cars[lastIdx];
+            col.Cars.RemoveAt(lastIdx);
+
+            for (int r = 0; r < col.Cars.Count; r++)
+            {
+                col.Cars[r].TargetZ = _layout.ColTopZ - r * _layout.RowStep;
+            }
+
+            _ejectCharges--;
+            _activeBooster = BoosterType.None;
+
+            float targetS = _track.GetBottomSForX(col.X);
+            _track.Sample(targetS, out Vector3 endPt, out _);
+            Vector3 startPos = new Vector3(col.X, 0f, popped.Z);
+
+            _trackCars.Add(new SimTrackCar
+            {
+                Id = popped.Id,
+                Color = popped.Color,
+                IsMystery = popped.IsMystery,
+                RevealFlash = 0f,
+                Phase = CarTransitPhase.Popping,
+                T = 0f,
+                StartPos = startPos,
+                EndPos = endPt,
+                TargetS = targetS,
+                Position = startPos,
+                Forward = Vector3.back,
+                S = targetS,
+                PrevS = targetS,
+                Speed = BASE_TRACK_SPEED,
+                TargetCol = -1,
+                PuffTimer = 0f
+            });
+
+            OnColumnEjected?.Invoke(startPos, popped.Color);
+            OnBadgeChanged?.Invoke();
+            OnBoosterStateChanged?.Invoke();
+            return true;
         }
 
         public bool CanLaunchGroup(int laneIndex, out string blockReason, out List<QueueMemberRef> members)
@@ -350,6 +655,49 @@ namespace CarDominoLoop
             return true;
         }
 
+        public bool TryLaunchCar(int laneIndex, int rowIndex)
+        {
+            if (_status != GamePlayStatus.Playing || laneIndex < 0 || laneIndex >= _queueLanes.Count)
+            {
+                return false;
+            }
+
+            SimQueueLane lane = _queueLanes[laneIndex];
+            if (rowIndex < 0 || rowIndex >= lane.Cars.Count)
+            {
+                return false;
+            }
+
+            if (rowIndex == 0)
+            {
+                return LaunchFromLane(laneIndex);
+            }
+
+            SimQueueCar tapped = lane.Cars[rowIndex];
+            SimQueueCar front = lane.Cars[0];
+            if (tapped.LinkGroupId != -1 && tapped.LinkGroupId == front.LinkGroupId)
+            {
+                return LaunchFromLane(laneIndex);
+            }
+
+            if (tapped.LinkGroupId != -1)
+            {
+                List<QueueMemberRef> groupMembers = new List<QueueMemberRef>();
+                FindLinkGroupMembers(tapped.LinkGroupId, groupMembers);
+                for (int i = 0; i < groupMembers.Count; i++)
+                {
+                    groupMembers[i].Car.ShakeTimer = 0.32f;
+                }
+            }
+            else
+            {
+                tapped.ShakeTimer = 0.32f;
+            }
+
+            OnLaunchBlocked?.Invoke(false);
+            return false;
+        }
+
         public bool LaunchFromLane(int laneIndex)
         {
             if (_status != GamePlayStatus.Playing)
@@ -381,6 +729,7 @@ namespace CarDominoLoop
             });
 
             bool isLinked = members.Count > 1;
+            int launchGroupId = isLinked ? members[0].Car.LinkGroupId : -1;
             _track.Sample(0f, out Vector3 entryPos, out _);
 
             List<QueueMemberRef> removalOrder = new List<QueueMemberRef>(members);
@@ -390,14 +739,25 @@ namespace CarDominoLoop
                 return laneCmp != 0 ? laneCmp : b.RowIndex.CompareTo(a.RowIndex);
             });
 
+            Dictionary<int, float> memberDelayByCarId = new Dictionary<int, float>(members.Count);
+            for (int idx = 0; idx < members.Count; idx++)
+            {
+                memberDelayByCarId[members[idx].Car.Id] = idx * 0.14f;
+            }
+
             for (int i = 0; i < removalOrder.Count; i++)
             {
                 QueueMemberRef m = removalOrder[i];
                 SimQueueLane lObj = _queueLanes[m.LaneIndex];
+                float hold = memberDelayByCarId.TryGetValue(m.Car.Id, out float d) ? d : 0f;
                 lObj.Cars.RemoveAt(m.RowIndex);
                 for (int r = 0; r < lObj.Cars.Count; r++)
                 {
                     lObj.Cars[r].TargetZ = _layout.QueueTopZ - r * _layout.QueueRowStep;
+                    if (r >= m.RowIndex && hold > 0f)
+                    {
+                        lObj.Cars[r].HoldTimer = Mathf.Max(lObj.Cars[r].HoldTimer, hold);
+                    }
                 }
             }
 
@@ -407,8 +767,12 @@ namespace CarDominoLoop
                 float startX = _queueLanes[m.LaneIndex].X;
                 float startZ = m.Car.Z;
                 Vector3 startPos = new Vector3(startX, 0f, startZ);
+                float launchDelay = idx * 0.14f;
 
-                OnLaunchRipple?.Invoke(startPos, Vector3.one);
+                if (launchDelay <= 0f)
+                {
+                    OnLaunchRipple?.Invoke(startPos, Vector3.one);
+                }
 
                 _trackCars.Add(new SimTrackCar
                 {
@@ -417,7 +781,9 @@ namespace CarDominoLoop
                     IsMystery = m.Car.IsMystery,
                     RevealFlash = 0f,
                     Phase = CarTransitPhase.Launching,
-                    T = -idx * 0.95f,
+                    T = 0f,
+                    LaunchDelay = launchDelay,
+                    LaunchLinkGroupId = launchGroupId,
                     StartPos = startPos,
                     EndPos = entryPos,
                     Position = startPos,
@@ -437,10 +803,26 @@ namespace CarDominoLoop
 
         public int FindTargetColumnForColor(CarColorType color)
         {
+            // 1. Unlock matching shuttered column first
+            for (int i = 0; i < _columns.Count; i++)
+            {
+                SimColumn col = _columns[i];
+                if (col.HasShutter && col.ShutterColor.Value == color && !col.IsTargeted)
+                {
+                    return i;
+                }
+            }
+
+            // 2. Match open columns with same top or incoming color (anti-split)
             bool hasMatchingLane = false;
             for (int i = 0; i < _columns.Count; i++)
             {
                 SimColumn col = _columns[i];
+                if (col.HasShutter)
+                {
+                    continue;
+                }
+
                 bool matchesTop = col.Cars.Count > 0 && col.Cars[0].Color == color;
                 bool matchesIncoming = col.IsTargeted && col.TargetedColor == color;
                 if (matchesTop || matchesIncoming)
@@ -458,10 +840,11 @@ namespace CarDominoLoop
                 return -1;
             }
 
+            // 3. Otherwise claim an empty open column
             for (int i = 0; i < _columns.Count; i++)
             {
                 SimColumn col = _columns[i];
-                if (!col.IsTargeted && col.Cars.Count == 0)
+                if (!col.HasShutter && !col.IsTargeted && col.Cars.Count == 0)
                 {
                     return i;
                 }
@@ -476,6 +859,11 @@ namespace CarDominoLoop
             {
                 return;
             }
+
+            bool queueEmpty = IsQueueEmpty();
+            _speedMultiplier = (_status == GamePlayStatus.Playing && queueEmpty && _trackCars.Count > 0)
+                ? AUTO_FAST_FORWARD_MULT
+                : 1f;
 
             float clampedDt = Mathf.Min(rawDt, 0.05f);
             float dt = clampedDt * _speedMultiplier;
@@ -498,6 +886,16 @@ namespace CarDominoLoop
                     col.HighlightAlpha = Mathf.Max(0f, col.HighlightAlpha - rawDt * 2.6f);
                 }
 
+                float targetShutter = col.HasShutter ? 1f : 0f;
+                if (Mathf.Abs(col.ShutterProgress - targetShutter) > 0.001f)
+                {
+                    col.ShutterProgress += (targetShutter - col.ShutterProgress) * Mathf.Min(1f, rawDt * 9f);
+                    if (Mathf.Abs(col.ShutterProgress - targetShutter) < 0.01f)
+                    {
+                        col.ShutterProgress = targetShutter;
+                    }
+                }
+
                 for (int r = 0; r < col.Cars.Count; r++)
                 {
                     SimParkedCar car = col.Cars[r];
@@ -516,7 +914,15 @@ namespace CarDominoLoop
                 for (int r = 0; r < lane.Cars.Count; r++)
                 {
                     SimQueueCar car = lane.Cars[r];
-                    car.Z += (car.TargetZ - car.Z) * lerpFactor;
+                    if (car.HoldTimer > 0f)
+                    {
+                        car.HoldTimer = Mathf.Max(0f, car.HoldTimer - dt);
+                    }
+                    else
+                    {
+                        car.Z += (car.TargetZ - car.Z) * lerpFactor;
+                    }
+
                     if (car.ShakeTimer > 0f)
                     {
                         car.ShakeTimer = Mathf.Max(0f, car.ShakeTimer - rawDt);
@@ -536,7 +942,7 @@ namespace CarDominoLoop
                 }
 
                 tc.PuffTimer -= dt;
-                if (tc.PuffTimer <= 0f && tc.T >= 0f)
+                if (tc.PuffTimer <= 0f && tc.LaunchDelay <= 0f && tc.T >= 0f)
                 {
                     OnExhaustPuff?.Invoke(tc.Position, tc.Forward);
                     tc.PuffTimer = PUFF_INTERVAL;
@@ -544,11 +950,18 @@ namespace CarDominoLoop
 
                 if (tc.Phase == CarTransitPhase.Launching)
                 {
-                    tc.T += dt * LAUNCH_RATE;
-                    if (tc.T < 0f)
+                    if (tc.LaunchDelay > 0f)
                     {
-                        continue;
+                        tc.LaunchDelay = Mathf.Max(0f, tc.LaunchDelay - dt);
+                        if (tc.LaunchDelay > 0f)
+                        {
+                            continue;
+                        }
+
+                        OnLaunchRipple?.Invoke(tc.StartPos, Vector3.one);
                     }
+
+                    tc.T += dt * LAUNCH_RATE;
 
                     if (tc.T >= LAUNCH_YIELD_T && !IsTrackSpotClear(0f, minGap * 0.96f, tc, totalLen))
                     {
@@ -690,7 +1103,7 @@ namespace CarDominoLoop
 
         // ========================= PRIVATE METHODS =======================
 
-        private void ComputeLayout(int numCols, int numQueueLanes)
+        private void ComputeLayout(int numCols, int numQueueLanes, int maxQueueDepth)
         {
             const float roadW = 8.4f;
             const float roadH = 8.2f;
@@ -714,7 +1127,11 @@ namespace CarDominoLoop
             float queueTopZ = roadCZ - roadH * 0.5f - 1.55f;
             float maxQueueW = 7.2f;
             float qSpacing = maxQueueW / Mathf.Max(1, numQueueLanes);
-            float queueCarW = Mathf.Min(qSpacing * 0.76f, 1.16f);
+            float baseQueueCarW = Mathf.Min(qSpacing * 0.76f, 1.16f);
+            float depthScale = maxQueueDepth <= 3
+                ? 1f
+                : (maxQueueDepth == 4 ? 0.90f : (maxQueueDepth == 5 ? 0.80f : Mathf.Max(0.64f, 4.32f / maxQueueDepth)));
+            float queueCarW = baseQueueCarW * depthScale;
             float queueCarL = queueCarW * 1.18f;
             float queueRowStep = queueCarL * 1.04f;
 
@@ -740,6 +1157,7 @@ namespace CarDominoLoop
                 QueueCarWidth = queueCarW,
                 QueueCarLength = queueCarL,
                 QueueRowStep = queueRowStep,
+                MaxQueueDepth = maxQueueDepth,
                 MinTrackGap = Mathf.Max(carL * 1.24f, 1.38f),
                 BadgePosition = new Vector3(roadCX + roadW * 0.5f - 0.1f, 0.35f, roadCZ - roadH * 0.5f - 0.15f)
             };
@@ -747,14 +1165,57 @@ namespace CarDominoLoop
             _track = new RoundedLoopTrack(roadCX, roadCZ, roadW, roadH, roadRadius);
         }
 
-        private void AssignLinkGroup(int laneIdx, int rowIdx, int groupId)
+        private SimQueueCar GetQueueCar(int laneIdx, int rowIdx)
         {
             if (laneIdx >= 0 && laneIdx < _queueLanes.Count)
             {
                 SimQueueLane lane = _queueLanes[laneIdx];
                 if (rowIdx >= 0 && rowIdx < lane.Cars.Count)
                 {
-                    lane.Cars[rowIdx].LinkGroupId = groupId;
+                    return lane.Cars[rowIdx];
+                }
+            }
+
+            return null;
+        }
+
+        private void MergeLinkGroup(int laneA, int rowA, int laneB, int rowB, ref int nextGroupId)
+        {
+            SimQueueCar a = GetQueueCar(laneA, rowA);
+            SimQueueCar b = GetQueueCar(laneB, rowB);
+            if (a == null || b == null || ReferenceEquals(a, b))
+            {
+                return;
+            }
+
+            if (a.LinkGroupId == -1 && b.LinkGroupId == -1)
+            {
+                int id = nextGroupId++;
+                a.LinkGroupId = id;
+                b.LinkGroupId = id;
+            }
+            else if (a.LinkGroupId != -1 && b.LinkGroupId == -1)
+            {
+                b.LinkGroupId = a.LinkGroupId;
+            }
+            else if (a.LinkGroupId == -1 && b.LinkGroupId != -1)
+            {
+                a.LinkGroupId = b.LinkGroupId;
+            }
+            else if (a.LinkGroupId != b.LinkGroupId)
+            {
+                int keepId = a.LinkGroupId;
+                int oldId = b.LinkGroupId;
+                for (int l = 0; l < _queueLanes.Count; l++)
+                {
+                    List<SimQueueCar> cars = _queueLanes[l].Cars;
+                    for (int r = 0; r < cars.Count; r++)
+                    {
+                        if (cars[r].LinkGroupId == oldId)
+                        {
+                            cars[r].LinkGroupId = keepId;
+                        }
+                    }
                 }
             }
         }
@@ -797,6 +1258,13 @@ namespace CarDominoLoop
             col.IsTargeted = false;
             col.HighlightAlpha = 1f;
             col.HighlightColor = tc.Color;
+
+            if (col.HasShutter)
+            {
+                CarColorType unlockedColor = col.ShutterColor.Value;
+                col.ShutterColor = null;
+                OnShutterUnlocked?.Invoke(colIdx, unlockedColor, new Vector3(col.X, 0.35f, _layout.RoadCenterZ));
+            }
 
             col.Cars.Insert(0, new SimParkedCar
             {
@@ -917,6 +1385,8 @@ namespace CarDominoLoop
             }
 
             _status = GamePlayStatus.Won;
+            _activeBooster = BoosterType.None;
+            OnBoosterStateChanged?.Invoke();
             OnGameWon?.Invoke();
         }
 
@@ -947,6 +1417,8 @@ namespace CarDominoLoop
                     if (_jamTimer > TRAFFIC_JAM_DURATION)
                     {
                         _status = GamePlayStatus.Lost;
+                        _activeBooster = BoosterType.None;
+                        OnBoosterStateChanged?.Invoke();
                         OnGameLost?.Invoke();
                     }
 
@@ -955,6 +1427,32 @@ namespace CarDominoLoop
             }
 
             _jamTimer = 0f;
+        }
+
+        private bool IsQueueEmpty()
+        {
+            for (int l = 0; l < _queueLanes.Count; l++)
+            {
+                if (_queueLanes[l].Cars.Count > 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool HasOpenNonEmptyColumn()
+        {
+            for (int i = 0; i < _columns.Count; i++)
+            {
+                if (!_columns[i].HasShutter && _columns[i].Cars.Count > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsTrackSpotClear(float targetS, float requiredGap, SimTrackCar excludeCar, float totalLen)

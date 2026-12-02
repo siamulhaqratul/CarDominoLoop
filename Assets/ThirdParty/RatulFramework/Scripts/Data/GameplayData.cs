@@ -10,6 +10,7 @@ public partial class GameplayData
     [SerializeField] protected string version = string.Empty;
     [SerializeField] protected GameSettingData gameSettingData;
 
+    [Newtonsoft.Json.JsonIgnore]
     public RTLevelSO actualLevelSO, currentLevelSO, saveLevelSO;
 
     public GameSettingData GameSettingData

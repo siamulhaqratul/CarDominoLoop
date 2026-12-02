@@ -17,26 +17,30 @@ MonoBehaviour:
   _levelTitle: SEVEN COLORS
   _maxTrackCapacity: 5
   _columns:
-  - _cars: 0400000004000000060000000400000000000000
-  - _cars: 0600000006000000030000000600000000000000
-  - _cars: 0300000003000000020000000300000001000000
-  - _cars: 0200000002000000050000000200000001000000
-  - _cars: 0500000005000000040000000500000000000000
+  - _cars: 0400000004000000060000000400000002000000
+  - _cars: 0600000006000000030000000600000005000000
+  - _cars: 0300000003000000040000000300000000000000
+  - _cars: 0200000002000000000000000200000001000000
+  - _cars: 0500000005000000010000000500000004000000
   _queueLanes:
-  - _cars: 0400000001000000
-  - _cars: 0600000001000000
-  - _cars: 0300000000000000
-  - _cars: 0200000001000000
-  - _cars: 0500000000000000
+  - _cars: 040000000000000001000000
+  - _cars: 06000000000000000100000004000000
+  - _cars: 03000000000000000100000004000000
+  - _cars: 0200000004000000
+  - _cars: 0500000004000000
   _links:
   - _laneA: 0
     _rowA: 0
     _laneB: 1
     _rowB: 0
-  - _laneA: 2
-    _rowA: 0
-    _laneB: 3
-    _rowB: 0
+  - _laneA: 0
+    _rowA: 1
+    _laneB: 1
+    _rowB: 1
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 2
@@ -44,14 +48,17 @@ MonoBehaviour:
     _rowIndex: 2
   - _laneIndex: 2
     _rowIndex: 2
-  - _laneIndex: 3
-    _rowIndex: 2
-  - _laneIndex: 4
-    _rowIndex: 2
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 1
   - _laneIndex: 2
     _rowIndex: 1
+  - _laneIndex: 3
+    _rowIndex: 1
   - _laneIndex: 4
     _rowIndex: 1
+  _shutters:
+  - _columnIndex: 3
+    _unlockColor: 2
+  - _columnIndex: 4
+    _unlockColor: 5

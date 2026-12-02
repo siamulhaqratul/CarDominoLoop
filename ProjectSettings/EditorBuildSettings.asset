@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/ThirdParty/RatulFramework/Scene Templates/RT Boot Scene Template.unity
-    guid: 3bf31cde254dbc04cb2391a98b6afc63
-  - enabled: 1
     path: Assets/Scenes/Gameplay.unity
     guid: 48dbda4eba4607548b2136a9c629d0bf
   m_configObjects: {}

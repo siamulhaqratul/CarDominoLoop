@@ -14,17 +14,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   difficulty_Type: 2
   _levelNumber: 15
-  _levelTitle: DIAGONAL LOCK
+  _levelTitle: THE GAUNTLET
   _maxTrackCapacity: 5
   _columns:
   - _cars: 0400000005000000040000000600000004000000
   - _cars: 0500000006000000050000000300000005000000
   - _cars: 0600000003000000060000000200000006000000
   - _cars: 0300000002000000030000000400000002000000
+  - _cars: 0100000007000000010000000000000001000000
   _queueLanes:
-  - _cars: 0400000002000000
-  - _cars: 0500000003000000
-  - _cars: 02000000
+  - _cars: 0400000002000000010000000700000000000000
+  - _cars: 0500000003000000010000000700000000000000
+  - _cars: 0200000007000000000000000700000000000000
   _links:
   - _laneA: 0
     _rowA: 0
@@ -34,6 +35,14 @@ MonoBehaviour:
     _rowA: 0
     _laneB: 2
     _rowB: 0
+  - _laneA: 0
+    _rowA: 2
+    _laneB: 1
+    _rowB: 2
+  - _laneA: 0
+    _rowA: 3
+    _laneB: 2
+    _rowB: 1
   _mysteryColumns:
   - _laneIndex: 0
     _rowIndex: 1
@@ -41,8 +50,17 @@ MonoBehaviour:
     _rowIndex: 1
   - _laneIndex: 2
     _rowIndex: 1
+  - _laneIndex: 4
+    _rowIndex: 1
+  - _laneIndex: 4
+    _rowIndex: 3
   _mysteryQueue:
   - _laneIndex: 0
     _rowIndex: 1
   - _laneIndex: 1
     _rowIndex: 1
+  - _laneIndex: 2
+    _rowIndex: 2
+  - _laneIndex: 0
+    _rowIndex: 4
+  _shutters: []
