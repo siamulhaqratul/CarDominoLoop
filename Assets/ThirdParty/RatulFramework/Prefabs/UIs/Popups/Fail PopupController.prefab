@@ -1,0 +1,223 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3569790665753109549
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1361678394278777485, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361678394278777485, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361678394278777485, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 222.0223
+      objectReference: {fileID: 0}
+    - target: {fileID: 1361678394278777485, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -47.91275
+      objectReference: {fileID: 0}
+    - target: {fileID: 1402352533397939306, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1853786070700573283, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: closeButton
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1853786070700573283, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: showCancelButtonAnimation
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2334633573221753845, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3168926925406133910, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3236834309167797691, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_Name
+      value: Fail PopupController
+      objectReference: {fileID: 0}
+    - target: {fileID: 3737224919970791218, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_text
+      value: Wasted
+      objectReference: {fileID: 0}
+    - target: {fileID: 3769708229041436131, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_Name
+      value: Retry Button
+      objectReference: {fileID: 0}
+    - target: {fileID: 4308942083070141158, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 185.61
+      objectReference: {fileID: 0}
+    - target: {fileID: 4308942083070141158, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 151.4312
+      objectReference: {fileID: 0}
+    - target: {fileID: 4860189617530040750, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 4262f3e9e8b8c5c4b9fbc85777184a9c,
+        type: 3}
+    - target: {fileID: 5443527566990836521, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443527566990836521, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443527566990836521, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 317.03345
+      objectReference: {fileID: 0}
+    - target: {fileID: 5443527566990836521, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -47.91275
+      objectReference: {fileID: 0}
+    - target: {fileID: 5566401293290406977, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6409904956961206608, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8913915522236670976, guid: bc72748188b522749abdbe72375cc921,
+        type: 3}
+      propertyPath: m_text
+      value: Retry
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects:
+    - {fileID: 5566401293290406977, guid: bc72748188b522749abdbe72375cc921, type: 3}
+    - {fileID: 3168926925406133910, guid: bc72748188b522749abdbe72375cc921, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bc72748188b522749abdbe72375cc921, type: 3}

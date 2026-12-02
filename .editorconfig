@@ -1,0 +1,117 @@
+# Arrow-Flow Unity — IDE / analyzer configuration
+# https://learn.microsoft.com/dotnet/fundamentals/code-analysis/configuration-files
+#
+# Strategy:
+#   • Assets/Scripts/** — first-party: analyzers on, Hamba-aligned style, Unity-only suppressions
+#   • All other *.cs     — vendored / generated: quiet Problems panel
+#   • Unity YAML assets  — never trim whitespace (can corrupt serialized files)
+
+root = true
+
+# =============================================================================
+# All files
+# =============================================================================
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Unity serialized assets — do not normalize whitespace or line endings
+[*.{unity,prefab,asset,meta}]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# =============================================================================
+# Non-C# project files
+# =============================================================================
+
+[*.{json,asmdef,uxml,uss,shader,hlsl,compute,cginc}]
+charset = utf-8
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+# =============================================================================
+# C# — formatting (all paths)
+# =============================================================================
+
+[*.cs]
+indent_style = space
+indent_size = 4
+tab_width = 4
+end_of_line = crlf
+
+# =============================================================================
+# C# — vendored / third-party (everything except Assets/Scripts)
+# =============================================================================
+
+[*.cs]
+# Unity serialization false positives
+
+# CS0649 — Field is never assigned to, and will always have its default value
+dotnet_diagnostic.CS0649.severity = none
+# CS8618 — Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
+dotnet_diagnostic.CS8618.severity = none
+# CS8601, CS8602, CS8603, CS8604 — Possible null reference assignment, reference, return, or argument.
+dotnet_diagnostic.CS8601.severity = none
+dotnet_diagnostic.CS8602.severity = none
+dotnet_diagnostic.CS8603.severity = none
+dotnet_diagnostic.CS8604.severity = none
+
+# Common Unity Editor console noise
+# CS0067 — Event is never used
+dotnet_diagnostic.CS0067.severity = none
+# CS0108 — Member hides inherited member; missing new keyword
+dotnet_diagnostic.CS0108.severity = none
+# CS0114 — Member hides inherited member; missing override keyword
+dotnet_diagnostic.CS0114.severity = none
+# CS0162 — Unreachable code detected
+dotnet_diagnostic.CS0162.severity = none
+# CS0414 — The private field is assigned but its value is never used
+dotnet_diagnostic.CS0414.severity = none
+# CS0436 — The type conflicts with the imported type
+dotnet_diagnostic.CS0436.severity = none
+# CS0618 — Type or member is obsolete
+dotnet_diagnostic.CS0618.severity = none
+
+# Analyzer suggestions (IDE*, UNT*, etc.)
+dotnet_analyzer_diagnostic.severity = none
+# IDE0051 — Make member 'static'
+dotnet_diagnostic.IDE0051.severity = none
+# IDE0044 — Add readonly modifier
+dotnet_diagnostic.IDE0044.severity = none
+
+dotnet_style_qualification_for_field = false:none
+dotnet_style_qualification_for_property = false:none
+dotnet_style_qualification_for_method = false:none
+dotnet_style_qualification_for_event = false:none
+
+
+# ---------------------------------------------------------------------------
+# Hamba-aligned code style
+# ---------------------------------------------------------------------------
+
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+csharp_prefer_braces = true:suggestion
+csharp_prefer_simple_using_statement = false:none
+csharp_using_directive_placement = outside_namespace:suggestion
+
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = true
+
+# Instance fields: _camelCase (Hamba Structure)
+dotnet_naming_rule.private_instance_fields.severity = suggestion
+dotnet_naming_rule.private_instance_fields.symbols = private_instance_fields
+dotnet_naming_rule.private_instance_fields.style = camel_case_underscore
+
+dotnet_naming_symbols.private_instance_fields.applicable_kinds = field
+dotnet_naming_symbols.private_instance_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_instance_fields.required_modifiers =
+
+dotnet_naming_style.camel_case_underscore.required_prefix = _
+dotnet_naming_style.camel_case_underscore.capitalization = camel_case

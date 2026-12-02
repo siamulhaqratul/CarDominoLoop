@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fffb4d1890db7004e8cdfe93182b7dba, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: 
+  movingSpeed: 10
+  slowFactor: 10
+  maxSpeed: 10
+  delayBeforeAnimation: 0.25
+  initialAnimationTime: 0.12
+  delayPerTrayAnimation: 0.075
+  initialAnimationEase: 3
+  tunnelPressScale: {x: 1.05, y: 1, z: 0.975}
+  ballConveyorEndScale: {x: 0.7, y: 0.7, z: 0.7}
+  ballConveyorTransitionScale: {x: 1, y: 1, z: 1}
+  ballConveyorPositionOffset: {x: 0, y: 0.5, z: 0}
+  ballConveyorRotationOffset: {x: 0, y: 0, z: 0}
+  conveyorjumpPower: 0.25
+  ballToConveyorTime: 0.15
+  ballAlignmentTime: 0.15
+  conveyorBallSpacing: 1
+  ballHoleEndScale: {x: 0.7, y: 0.7, z: 0.7}
+  ballHoleTransitionScale: {x: 1, y: 1, z: 1}
+  ballHoleOffset: {x: 0, y: 0.5, z: 0}
+  ballToHoleTime: 0.25
+  holeJumpPower: 1
+  litRevealEase: 1
+  litRevealTime: 0.75
+  litClosingEase: 2
+  litClosingTime: 0
+  trayFinishScale: {x: 0, y: 0, z: 0}
+  trayFinishEase: 26
+  trayFinishTime: 0.25
+  ballSetPunchScale: {x: 0.1, y: -0.1, z: 0.1}
+  ballSetPunchTime: 0.025
+  enableTrayFade: 1
+  closedTrayDimFactor: 1
+  closedTrayDesaturateFactor: 0.08
+  gameoverSpeedValue: 1.75
+  gameoverSpeedTime: 1.5

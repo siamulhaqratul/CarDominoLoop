@@ -1,0 +1,20 @@
+{
+  "name": "com.ratul.unityext",
+  "displayName": "UnityExt",
+  "version": "1.0.0",
+  "unity": "2021.3",
+  "description": "A collection of useful extension methods",
+  "licence": "MIT",
+  "category": "Unity",
+  "keywords": [
+    "extension"
+  ],
+  "author": {
+    "name": "Ratul",
+    "url": "https://github.com/Ratul"
+  },
+  "dependencies": {
+    "com.ratul.attributeext2": "https://github.com/Ratul/NaughtyAttributes",
+    "com.ratul.editorutil": "https://github.com/Ratul/EditorUtil.git"
+  }
+}

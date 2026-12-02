@@ -1,0 +1,20 @@
+{
+    "name": "UnityExt",
+    "rootNamespace": "",
+    "references": [
+        "AttributeExt2",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.Timeline",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

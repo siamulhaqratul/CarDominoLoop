@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0bbb85e01bd7df4fbaf48325352499b, type: 3}
+  m_Name: PoolDataHolder
+  m_EditorClassIdentifier: 
+  _dataForPoolList:
+  - {fileID: 11400000, guid: 6803595b5ba14fa409ea0d8992e85081, type: 2}
+  - {fileID: 11400000, guid: cec5e59db5278f94f9e70b2bb0ff0e34, type: 2}
+  _allPoolListShow:
+  - {fileID: 11400000, guid: cec5e59db5278f94f9e70b2bb0ff0e34, type: 2}
+  - {fileID: 11400000, guid: 6803595b5ba14fa409ea0d8992e85081, type: 2}
+  _wrongDataPool: []

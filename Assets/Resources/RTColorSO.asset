@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7d025137c559a64698588b0ec065827, type: 3}
+  m_Name: RTColorSO
+  m_EditorClassIdentifier: 
+  rtColorsData:
+  - colorName: No Color
+    color: {r: 0, g: 0, b: 0, a: 1}
+    colorIndex: 0
+    boxSide: {fileID: 2100000, guid: 5529982821eb24a4f8135e8ef642fb96, type: 2}
+    boxTop: {fileID: 2100000, guid: 5529982821eb24a4f8135e8ef642fb96, type: 2}
+    hole: {fileID: 2100000, guid: 5529982821eb24a4f8135e8ef642fb96, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 0
+      outlineColor: {r: 0, g: 0, b: 0, a: 1}
+      outlineWidth: 2.5
+    ballMat: {fileID: 2100000, guid: 5529982821eb24a4f8135e8ef642fb96, type: 2}
+    ballOutline:
+      enabled: 0
+      outlineMode: 0
+      outlineColor: {r: 0, g: 0, b: 0, a: 1}
+      outlineWidth: 2.5
+  - colorName: Ash
+    color: {r: 1, g: 1, b: 1, a: 1}
+    colorIndex: 1
+    boxSide: {fileID: 2100000, guid: bcb51bcb0b231674ab49b740fa9c67e1, type: 2}
+    boxTop: {fileID: 2100000, guid: 700a6fe7c6e080943bd08347562b5e7b, type: 2}
+    hole: {fileID: 2100000, guid: 20508131cf4cf744ba81182c4585d7c0, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.3490566, g: 0.3490566, b: 0.3490566, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: d4ea8612bdc98b64d81b808a1d9af99c, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.34901962, g: 0.34901962, b: 0.34901962, a: 1}
+      outlineWidth: 2.5
+  - colorName: Dark Red
+    color: {r: 0.5283019, g: 0, b: 0, a: 1}
+    colorIndex: 2
+    boxSide: {fileID: 2100000, guid: 286ed476f950ac548b94cc4b22739e66, type: 2}
+    boxTop: {fileID: 2100000, guid: 2194da081e6e44c40ae6947695f09254, type: 2}
+    hole: {fileID: 2100000, guid: a637b505e1f3f1c46ab37c3948a340ed, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.5283019, g: 0, b: 0, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: f19050793ba2f0748976b51220df3c30, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.4433962, g: 0, b: 0, a: 1}
+      outlineWidth: 2.5
+  - colorName: Dark Green
+    color: {r: 0.17095229, g: 0.5283019, b: 0, a: 1}
+    colorIndex: 3
+    boxSide: {fileID: 2100000, guid: 070c5059498c0184e96ddbd2ab2e92d0, type: 2}
+    boxTop: {fileID: 2100000, guid: a86e6ee511d1e39488edc166c5fdf60b, type: 2}
+    hole: {fileID: 2100000, guid: c0c2453ecd11c7d409c3388efc9bcc98, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.092284694, g: 0.49056602, b: 0, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: 4a10d6e77199a434ead516f5bf18abff, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.10760478, g: 0.4811321, b: 0, a: 1}
+      outlineWidth: 2
+  - colorName: Dark Blue
+    color: {r: 0, g: 0.045081753, b: 0.7169812, a: 1}
+    colorIndex: 4
+    boxSide: {fileID: 2100000, guid: a619bd93cd94a1145b7f5272210f26ed, type: 2}
+    boxTop: {fileID: 2100000, guid: 4b9b9610ae40ca846b024acd6edd1329, type: 2}
+    hole: {fileID: 2100000, guid: cf696b8f5510eb8448ca03aa7a7a3867, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.09985758, g: 0.11174289, b: 0.41509432, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: 72e4085e45576b14783f6a7248e4f68d, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0, g: 0.013673305, b: 0.5849056, a: 1}
+      outlineWidth: 2
+  - colorName: Violet
+    color: {r: 1, g: 1, b: 1, a: 1}
+    colorIndex: 5
+    boxSide: {fileID: 2100000, guid: 39834ded424d9624fb8faaa8d830d8c0, type: 2}
+    boxTop: {fileID: 2100000, guid: 72a2e8fcd84f16543a236658f1ce0962, type: 2}
+    hole: {fileID: 2100000, guid: 915727f6acd28084d935c76f187f495a, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.3610512, g: 0, b: 0.4811321, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: 51ba0a91e73b3ae44a5412a86597ae15, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.38917616, g: 0, b: 0.49056602, a: 1}
+      outlineWidth: 2
+  - colorName: Yellow
+    color: {r: 0.990566, g: 0.8236062, b: 0, a: 1}
+    colorIndex: 6
+    boxSide: {fileID: 2100000, guid: 69d745d768e4a044eaa8a15fefcde8e1, type: 2}
+    boxTop: {fileID: 2100000, guid: abdc75fc952694b42a237fff79eafb9c, type: 2}
+    hole: {fileID: 2100000, guid: 1b367944429974b438d001190aceeb53, type: 2}
+    trayOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.5283019, g: 0.28094667, b: 0, a: 1}
+      outlineWidth: 4
+    ballMat: {fileID: 2100000, guid: 42c8f9356d75bbc4eae69064df4f8ae9, type: 2}
+    ballOutline:
+      enabled: 1
+      outlineMode: 1
+      outlineColor: {r: 0.5471698, g: 0.36297405, b: 0, a: 1}
+      outlineWidth: 2
