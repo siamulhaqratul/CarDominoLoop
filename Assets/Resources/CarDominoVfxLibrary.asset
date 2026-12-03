@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81f61998fceae49e08063d42d329ac6d, type: 3}
+  m_Name: CarDominoVfxLibrary
+  m_EditorClassIdentifier: 
+  _entries:
+  - _type: 0
+    _prefab: {fileID: 1397324881007214226, guid: 4afc5de22047a4153ad814a831aebe47,
+      type: 3}
+    _poolSize: 1
+    _offset: {x: 0, y: 0, z: 0}
+  - _type: 1
+    _prefab: {fileID: 5798162829395749414, guid: ddf2de89937fd44e9bff22e0330da173,
+      type: 3}
+    _poolSize: 4
+    _offset: {x: 0, y: 0.05, z: 0}
+  - _type: 2
+    _prefab: {fileID: 158014344628317880, guid: 473bca5c6945e496785911baab29f1c2,
+      type: 3}
+    _poolSize: 3
+    _offset: {x: 0, y: 0.9, z: 0}
+  - _type: 3
+    _prefab: {fileID: 1172673064523812935, guid: e7b22a8ff47384db1bc796ece7fb65c4,
+      type: 3}
+    _poolSize: 3
+    _offset: {x: 0, y: 0.5, z: 0}
+  - _type: 4
+    _prefab: {fileID: 486153099020669584, guid: 60529256457274b77931fe0fbc45e3f6,
+      type: 3}
+    _poolSize: 3
+    _offset: {x: 0, y: 0.5, z: 0}
+  - _type: 5
+    _prefab: {fileID: 2353897992781879062, guid: 68501a6b295a94f0494c9765b4dec227,
+      type: 3}
+    _poolSize: 3
+    _offset: {x: 0, y: 0.4, z: 0}
+  - _type: 6
+    _prefab: {fileID: 7435823176967152414, guid: 592b1ca2712bb4b10881c1b901afd206,
+      type: 3}
+    _poolSize: 3
+    _offset: {x: 0, y: 0.5, z: 0}
+  - _type: 7
+    _prefab: {fileID: 3566982819298292548, guid: 35d032f83ee3040e39d4ca9e7bfd5d20,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 1.4, z: 0}
+  - _type: 8
+    _prefab: {fileID: 4305877002149154165, guid: 705dda72bcd4742beb33d3d114aec94f,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 0.6, z: 0}
+  - _type: 9
+    _prefab: {fileID: 4435463811869078430, guid: e02004c4c48da464f852d56e67a3ca9e,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 0.1, z: 0}
+  - _type: 10
+    _prefab: {fileID: 1910790582933385879, guid: 25b563eb8901a40be8b7d50790367802,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 0.3, z: 0}
+  - _type: 11
+    _prefab: {fileID: 5361323679200898364, guid: 1bebe5f85c16046009304d5268f71452,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 0.05, z: 0}
+  - _type: 12
+    _prefab: {fileID: 5493478920689971477, guid: 649f06ef2ed4d4e60a4c074e56e71820,
+      type: 3}
+    _poolSize: 1
+    _offset: {x: 0, y: 0.9, z: 0}
+  - _type: 13
+    _prefab: {fileID: 6362185790274122039, guid: 0183859b644c040d5b535ffb33f9e47e,
+      type: 3}
+    _poolSize: 2
+    _offset: {x: 0, y: 0.5, z: 0}

@@ -5,6 +5,16 @@ namespace CarDominoLoop
 {
     public class ParkingLotView : MonoBehaviour
     {
+        // =========================== CONSTANTS ===========================
+
+        private const float EJECT_TARGET_ALPHA = 0.22f;
+        private const float EJECT_TARGET_PULSE = 0.12f;
+        private const float EJECT_TARGET_PULSE_SPEED = 7f;
+
+        // ========================= READONLY FIELDS ======================
+
+        private readonly Color _ejectTargetColor = new Color(1f, 0.85f, 0.3f);
+
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
         private CarColorPaletteSO _palette;
@@ -39,10 +49,11 @@ namespace CarDominoLoop
             _root = new GameObject("ParkingLotGeometry").transform;
             _root.SetParent(transform, false);
 
-            Material lotBaseMat = _materials.GetLitMaterial("Lot_Floor", new Color(0.294f, 0.322f, 0.451f), 0.2f);
+            Material lotBaseMat = _materials.GetLitMaterial("Lot_Floor", new Color(0.290f, 0.302f, 0.360f), 0.2f);
             Material curbMat = _materials.GetLitMaterial("Track_Curb", new Color(0.969f, 0.906f, 0.859f), 0.35f);
-            Material dividerMat = _materials.GetUnlitMaterial("Lot_Divider", new Color(1f, 1f, 1f, 0.22f));
-            Material arrowMat = _materials.GetUnlitMaterial("Lot_Arrow", new Color(1f, 1f, 1f, 0.45f));
+            Material dividerMat = _materials.GetTransparentUnlitMaterial("Lot_Divider", new Color(1f, 1f, 1f, 0.38f));
+            Material bayOutlineMat = _materials.GetTransparentUnlitMaterial("Lot_BayOutline", new Color(1f, 1f, 1f, 0.20f));
+            Material arrowMat = _materials.GetTransparentUnlitMaterial("Lot_Arrow", new Color(1f, 1f, 1f, 0.45f));
 
             // Inner asphalt floor seated cleanly inside the rounded track curb
             CreateBox("LotFrame", new Vector3(layout.RoadCenterX, 0.02f, layout.RoadCenterZ),
@@ -72,7 +83,16 @@ namespace CarDominoLoop
                 _columnHighlights.Add(hlRend);
                 _highlightBlocks.Add(new MaterialPropertyBlock());
 
-                // Top slot corner brackets
+                // Five parking bay outlines per column so 5-car lane capacity is clear
+                float bayW = layout.CarWidth * 0.92f;
+                float bayL = layout.CarLength * 0.88f;
+                for (int r = 0; r < 5; r++)
+                {
+                    float bayZ = layout.ColTopZ - r * layout.RowStep;
+                    CreateBracketGroup($"Bay_{i}_{r}", colX, bayZ, bayW, bayL, bayOutlineMat);
+                }
+
+                // Brighter top drop-slot corner brackets
                 GameObject bracketGroup = CreateBracketGroup($"Brackets_{i}", colX, layout.ColTopZ, layout.CarWidth * 0.88f, layout.CarLength * 0.84f, dividerMat);
                 _dropBrackets.Add(bracketGroup);
             }
@@ -91,7 +111,7 @@ namespace CarDominoLoop
             }
         }
 
-        public void UpdateColumnHighlights(IReadOnlyList<SimColumn> columns, float time)
+        public void UpdateColumnHighlights(IReadOnlyList<SimColumn> columns, float time, bool ejectTargeting)
         {
             for (int i = 0; i < columns.Count && i < _columnHighlights.Count; i++)
             {
@@ -101,7 +121,12 @@ namespace CarDominoLoop
                 float alpha = 0f;
                 Color glowColor = Color.white;
 
-                if (col.HighlightAlpha > 0.01f)
+                if (ejectTargeting && !col.HasShutter && col.Cars.Count > 0)
+                {
+                    alpha = EJECT_TARGET_ALPHA + EJECT_TARGET_PULSE * Mathf.Sin(time * EJECT_TARGET_PULSE_SPEED);
+                    glowColor = _ejectTargetColor;
+                }
+                else if (col.HighlightAlpha > 0.01f)
                 {
                     alpha = col.HighlightAlpha * 0.28f;
                     glowColor = _palette.GetSwatch(col.HighlightColor).TopHighlight;

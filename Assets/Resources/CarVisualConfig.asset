@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac8fa3593f2214695acc7c7f53c19bc6, type: 3}
+  m_Name: CarVisualConfig
+  m_EditorClassIdentifier: 
+  _carPrefab: {fileID: 4421050107947806963, guid: 5e9fb5a9d1576445fbb0bc3b3f913557,
+    type: 3}
+  _colorMaterials:
+  - {fileID: 2100000, guid: d2243a25d33c944378366fb26a0e7960, type: 2}
+  - {fileID: 2100000, guid: dba70e08f38cd472e88b4b067a4423a4, type: 2}
+  - {fileID: 2100000, guid: 3c4c388daa79645949dcd740e5f250c7, type: 2}
+  - {fileID: 2100000, guid: 98cea6c9541ef4d31b76c22384ec9aa2, type: 2}
+  - {fileID: 2100000, guid: ffbc7f0ed2b14449c920467216d2d77b, type: 2}
+  - {fileID: 2100000, guid: 1a6e7b8bd11d44a7ba46952561ecd692, type: 2}
+  - {fileID: 2100000, guid: 1d49dde54543d475d951a51b26bfa188, type: 2}
+  - {fileID: 2100000, guid: 8863add5efa194d69b4de5edd4d7283f, type: 2}
+  - {fileID: 2100000, guid: 53e4b840e6993410ba9db26637ef5d54, type: 2}
+  _launchRimMaterial: {fileID: 2100000, guid: c29271e506d3d4e6ba3c4cb4ec901dc2, type: 2}
+  _modelSize: {x: 1.0405273, y: 1.0119019, z: 1.307988}
+  _wheelRadius: 0.1872443
+  _footprintFill: 0.95
+  _eyesSheet: {fileID: 11400000, guid: 6a22bbc7830de4f5fa1a7e07c8a9a520, type: 2}
+  _motion:
+    _wheelSpinMultiplier: 1
+    _maxSteerAngle: 26
+    _steerPerYawRate: 0.22
+    _steerResponse: 14
+    _rollPerLateralAccel: 1.6
+    _maxRoll: 7
+    _pitchPerAccel: 0.55
+    _maxPitch: 6
+    _leanStiffness: 140
+    _leanDamping: 13
+    _bounceAmplitude: 0.022
+    _bounceCyclesPerMeter: 1.6
+    _bounceFullSpeed: 5
+    _idleAmplitude: 0.007
+    _idleFrequency: 11
+    _squashStiffness: 260
+    _squashDamping: 11
+    _launchStretch: 0.2
+    _landSquash: 0.24
+    _popSquash: 0.16
+    _hopVelocity: 2.4
+    _hopGravity: 26
+    _revealWiggleDegrees: 16
+    _revealWiggleDuration: 0.45
+    _teleportDistance: 1.6
+  _prewarmCount: 60

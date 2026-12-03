@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using TMPro;
 
 namespace CarDominoLoop.Editor
 {
@@ -14,7 +13,8 @@ namespace CarDominoLoop.Editor
         private const string GAME_CONFIG_PATH = "Assets/Resources/GameConfig.asset";
         private const string RT_COLOR_SO_PATH = "Assets/Resources/RTColorSO.asset";
         private const string CAR_PALETTE_PATH = "Assets/Resources/CarColorPalette.asset";
-        private const string FREDOKA_FONT_PATH = "Assets/GameAssets/Art Graphics/Fonts/Fredoka/TMP_Assets/Fredoka-Regular SDF.asset";
+        private const string UI_ROOT_PREFAB_PATH = "Assets/GameAssets/Prefabs/UI/UI_Root.prefab";
+        private const string UI_THEME_PATH = "Assets/Resources/UI/UITheme.asset";
 
         // ========================= STATIC METHODS ========================
 
@@ -100,13 +100,10 @@ namespace CarDominoLoop.Editor
             // UI Manager
             GameObject uiObj = new GameObject("CarDominoUIManager");
             CarDominoUIManager uiManager = uiObj.AddComponent<CarDominoUIManager>();
-            TMP_FontAsset fredokaFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FREDOKA_FONT_PATH);
-            if (fredokaFont != null)
-            {
-                SerializedObject uiSo = new SerializedObject(uiManager);
-                uiSo.FindProperty("_fontAsset").objectReferenceValue = fredokaFont;
-                uiSo.ApplyModifiedPropertiesWithoutUndo();
-            }
+            SerializedObject uiSo = new SerializedObject(uiManager);
+            uiSo.FindProperty("_uiRootPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<UIRootView>(UI_ROOT_PREFAB_PATH);
+            uiSo.FindProperty("_theme").objectReferenceValue = AssetDatabase.LoadAssetAtPath<UIThemeSO>(UI_THEME_PATH);
+            uiSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Game Manager
             GameObject managerObj = new GameObject("Manager");

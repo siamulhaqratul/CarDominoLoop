@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca4c876bbe19a4f7abdb6053bbaf1b6c, type: 3}
+  m_Name: UITheme
+  m_EditorClassIdentifier: 
+  _primary: {r: 0.15, g: 0.18, b: 0.35, a: 1}
+  _accent: {r: 1, g: 0.78, b: 0.22, a: 1}
+  _positive: {r: 0.18, g: 0.78, b: 0.38, a: 1}
+  _negative: {r: 0.92, g: 0.28, b: 0.24, a: 1}
+  _info: {r: 0.16, g: 0.5, b: 0.95, a: 1}
+  _cardBackground: {r: 0.97, g: 0.96, b: 1, a: 1}
+  _surface: {r: 0.91, g: 0.93, b: 0.98, a: 1}
+  _overlay: {r: 0.07, g: 0.09, b: 0.18, a: 0.72}
+  _shadow: {r: 0.07, g: 0.09, b: 0.2, a: 0.35}
+  _disabled: {r: 0.76, g: 0.79, b: 0.87, a: 1}
+  _textDark: {r: 0.15, g: 0.18, b: 0.35, a: 1}
+  _textMuted: {r: 0.42, g: 0.45, b: 0.6, a: 1}
+  _textLight: {r: 1, g: 1, b: 1, a: 1}
+  _airLiftColor: {r: 0.27, g: 0.55, b: 1, a: 1}
+  _addSlotColor: {r: 0.18, g: 0.78, b: 0.38, a: 1}
+  _ejectColor: {r: 1, g: 0.55, b: 0.15, a: 1}
+  _fontRegular: {fileID: 11400000, guid: 542ca62fbee2e6f45acd353095d7806a, type: 2}
+  _fontSemiBold: {fileID: 11400000, guid: 4a88e9952cb6a4a669e7d9f823c7c5f3, type: 2}
+  _fontBold: {fileID: 11400000, guid: 208976a8d8f5c437c8601b3a2eda6cdc, type: 2}
+  _titleSize: 56
+  _headingSize: 40
+  _bodySize: 32
+  _captionSize: 24
+  _cardSprite: {fileID: 21300000, guid: da63b1585b5db413ca753fa4ffea5816, type: 3}
+  _cardBorderSprite: {fileID: 21300000, guid: d5625d09db705417aa6dc109b0610f38, type: 3}
+  _cardShadowSprite: {fileID: 21300000, guid: dee3e1f6d37344759b9f3eddc44b77c4, type: 3}
+  _buttonSprite: {fileID: 21300000, guid: 461e2e8aeb291422f906088cb20965a0, type: 3}
+  _buttonFlatSprite: {fileID: 21300000, guid: b63a8a37f17584a90902259ee674b2cf, type: 3}
+  _pillSprite: {fileID: 21300000, guid: 4a12e12a0844942c38bd1728e6ce161a, type: 3}
+  _pillBorderSprite: {fileID: 21300000, guid: 7c602f1ec060547a982d586c53c62898, type: 3}
+  _badgeSprite: {fileID: 21300000, guid: 631b946f682d447a48b4cb34d1b3add7, type: 3}
+  _badgeRingSprite: {fileID: 21300000, guid: f2ab67de670bb46e18e90ebde9c13c01, type: 3}
+  _whiteSprite: {fileID: 21300000, guid: 47eac57dadeef4141afc928fc60d96a9, type: 3}
+  _icons:
+  - _type: 1
+    _sprite: {fileID: 21300000, guid: 68eb8ecabf1d2475ba1140f2a5262917, type: 3}
+  - _type: 2
+    _sprite: {fileID: 21300000, guid: 56029f1ceb0c345158547ff318d51bab, type: 3}
+  - _type: 3
+    _sprite: {fileID: 21300000, guid: f53064896b22744d0968c613a7ec2681, type: 3}
+  - _type: 4
+    _sprite: {fileID: 21300000, guid: d20093e8489c54dd18c202b32ccb2032, type: 3}
+  - _type: 5
+    _sprite: {fileID: 21300000, guid: eabc121e6828148598bcdc1910c43467, type: 3}
+  - _type: 6
+    _sprite: {fileID: 21300000, guid: 1d19b627075ba4e5fb27787e6f604ca7, type: 3}
+  - _type: 7
+    _sprite: {fileID: 21300000, guid: 973899a7194514c0ebc751304e929a8c, type: 3}
+  - _type: 8
+    _sprite: {fileID: 21300000, guid: 7bc52046d11834d56bb79c49149813d2, type: 3}
+  - _type: 9
+    _sprite: {fileID: 21300000, guid: 20339fe7334dc47de9794e3f4538be9f, type: 3}
+  - _type: 10
+    _sprite: {fileID: 21300000, guid: 3dc7982cfce8a4a5e9741825cdc9c570, type: 3}
+  - _type: 11
+    _sprite: {fileID: 21300000, guid: 6317cdb9030674339b36dc7d2d114b82, type: 3}
+  - _type: 12
+    _sprite: {fileID: 21300000, guid: 15b979dd1cb154845a7542ee3155a6db, type: 3}
+  - _type: 13
+    _sprite: {fileID: 21300000, guid: 3af96b6c6c4af416a83f9eae314d0160, type: 3}
+  - _type: 14
+    _sprite: {fileID: 21300000, guid: 92ec6ecfa173043cd9272026d4889f51, type: 3}
+  - _type: 15
+    _sprite: {fileID: 21300000, guid: f962cc4d8b6604d7092b205140eb7af1, type: 3}
+  - _type: 16
+    _sprite: {fileID: 21300000, guid: 5a5e68f81d1d744ada378bac1b4fa614, type: 3}
+  - _type: 17
+    _sprite: {fileID: 21300000, guid: ecbfc374f9e78422ab957ec756a83e81, type: 3}
+  - _type: 18
+    _sprite: {fileID: 21300000, guid: 383bae1c07bb54899a1affed3168a62d, type: 3}
+  - _type: 19
+    _sprite: {fileID: 21300000, guid: 4eff91b2bc88049cf9360dee1741687f, type: 3}

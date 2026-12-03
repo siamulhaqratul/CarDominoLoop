@@ -21,6 +21,7 @@ namespace CarDominoLoop
         [SerializeField] private AudioClip _winClip;
         [SerializeField] private AudioClip _loseClip;
         [SerializeField] private AudioClip _bgmClip;
+        [SerializeField] private AudioClip _uiClickClip;
 
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
@@ -34,6 +35,18 @@ namespace CarDominoLoop
             _pitchedSfxSource = gameObject.AddComponent<AudioSource>();
             _pitchedSfxSource.playOnAwake = false;
             _pitchedSfxSource.loop = false;
+        }
+
+        public override void OnEnable()
+        {
+            base.OnEnable();
+            UIButtonSound.OnAnyButtonClicked += PlayUiClick;
+        }
+
+        public override void OnDisable()
+        {
+            base.OnDisable();
+            UIButtonSound.OnAnyButtonClicked -= PlayUiClick;
         }
 
         public override void Start()
@@ -51,6 +64,12 @@ namespace CarDominoLoop
         }
 
         // ========================= PUBLIC METHODS ========================
+
+        public void PlayUiClick()
+        {
+            PlayClip(_uiClickClip, true);
+            TriggerLightHaptic();
+        }
 
         public void PlayTapLaunch(bool isLinked)
         {
@@ -130,13 +149,36 @@ namespace CarDominoLoop
             if (gameplayData != null && gameplayData.GameSettingData != null)
             {
                 gameplayData.GameSettingData.isSoundEffectOn = enabled;
-                gameplayData.GameSettingData.isBackgroundMusicOn = enabled;
             }
 
             if (audioManager != null)
             {
                 audioManager.OnChangeSoundSettings(enabled);
-                audioManager.OnChangeMusicSettings(enabled);
+            }
+
+            if (rtManager != null)
+            {
+                rtManager.SaveGame();
+            }
+        }
+
+        public void SetMusicEnabled(bool enabled)
+        {
+            if (gameplayData != null && gameplayData.GameSettingData != null)
+            {
+                gameplayData.GameSettingData.isBackgroundMusicOn = enabled;
+            }
+
+            if (audioManager != null)
+            {
+                if (enabled && _bgmClip != null)
+                {
+                    audioManager.PlayThisMusicEffect(_bgmClip);
+                }
+                else
+                {
+                    audioManager.OnChangeMusicSettings(enabled);
+                }
             }
 
             if (rtManager != null)
@@ -161,6 +203,11 @@ namespace CarDominoLoop
         public bool IsSoundEnabled()
         {
             return gameplayData == null || gameplayData.GameSettingData == null || gameplayData.GameSettingData.isSoundEffectOn;
+        }
+
+        public bool IsMusicEnabled()
+        {
+            return gameplayData == null || gameplayData.GameSettingData == null || gameplayData.GameSettingData.isBackgroundMusicOn;
         }
 
         public bool IsHapticsEnabled()
@@ -201,6 +248,7 @@ namespace CarDominoLoop
             if (_winClip == null) _winClip = Resources.Load<AudioClip>("Audio/sfx_win");
             if (_loseClip == null) _loseClip = Resources.Load<AudioClip>("Audio/sfx_lose");
             if (_bgmClip == null) _bgmClip = Resources.Load<AudioClip>("Audio/bgm_venetian_loop");
+            if (_uiClickClip == null) _uiClickClip = Resources.Load<AudioClip>("Audio/sfx_ui_click");
         }
 
         private void TriggerLightHaptic()

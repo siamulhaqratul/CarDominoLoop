@@ -111,3 +111,12 @@ InitTestScene*.unity*
 .DS_Store
 Assets/StreamingAssets/build_info
 Assets/StreamingAssets/build_info.meta
+
+# Signing credentials must never be committed
+Credentials/
+
+# Local screenshots and scratch output
+Claude outputs/
+
+# MCP screenshots
+/Captures/

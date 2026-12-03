@@ -8,17 +8,27 @@ namespace CarDominoLoop
     {
         // =========================== CONSTANTS ===========================
 
-        private const float GRAVITY = 10.5f;
+        private const string VFX_LIBRARY_RESOURCE_PATH = "CarDominoVfxLibrary";
+        private const int FLOATING_TEXT_POOL_SIZE = 6;
+        private const float FLOATING_TEXT_LIFE = 1.05f;
+        private const float EXHAUST_BACK_OFFSET = 0.5f;
+        private const float EXHAUST_HEIGHT = 0.2f;
+        private const string TUTORIAL_HAND_SPRITE_PATH = "Icons/icon_hand";
+        private const float TUTORIAL_HAND_SCALE = 1.35f;
+
+        // ================= SERIALIZED FIELDS (INSPECTOR) =================
+
+        [SerializeField] private CarDominoVfxLibrarySO _library;
 
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
-        private CarColorPaletteSO _palette;
         private MaterialFactory _materials;
+        private Transform _poolRoot;
+        private ParticleSystem _exhaustEmitter;
 
-        private readonly List<PuffItem> _puffs = new List<PuffItem>();
-        private readonly List<ConfettiItem> _confetti = new List<ConfettiItem>();
-        private readonly List<RippleItem> _ripples = new List<RippleItem>();
+        private readonly Dictionary<CarDominoVfxType, VfxPool> _pools = new Dictionary<CarDominoVfxType, VfxPool>();
         private readonly List<FloatingTextItem> _floatingTexts = new List<FloatingTextItem>();
+        private readonly Stack<FloatingTextItem> _floatingTextPool = new Stack<FloatingTextItem>();
 
         private Transform _tutorialHandRoot;
         private Transform _tutorialRing;
@@ -28,221 +38,72 @@ namespace CarDominoLoop
 
         public void Initialize(CarColorPaletteSO palette, MaterialFactory materials)
         {
-            _palette = palette;
             _materials = materials;
             EnsureTutorialVisual();
+            BuildPools();
         }
 
         public void ClearAll()
         {
-            for (int i = 0; i < _puffs.Count; i++)
+            foreach (VfxPool pool in _pools.Values)
             {
-                if (_puffs[i].Obj != null) Destroy(_puffs[i].Obj);
-            }
-            for (int i = 0; i < _confetti.Count; i++)
-            {
-                if (_confetti[i].Obj != null) Destroy(_confetti[i].Obj);
-            }
-            for (int i = 0; i < _ripples.Count; i++)
-            {
-                if (_ripples[i].Obj != null) Destroy(_ripples[i].Obj);
-            }
-            for (int i = 0; i < _floatingTexts.Count; i++)
-            {
-                if (_floatingTexts[i].Obj != null) Destroy(_floatingTexts[i].Obj);
+                pool.StopAll();
             }
 
-            _puffs.Clear();
-            _confetti.Clear();
-            _ripples.Clear();
+            if (_exhaustEmitter != null)
+            {
+                _exhaustEmitter.Clear(true);
+            }
+
+            for (int i = 0; i < _floatingTexts.Count; i++)
+            {
+                ReleaseFloatingText(_floatingTexts[i]);
+            }
+
             _floatingTexts.Clear();
+        }
+
+        public void PlayEffect(CarDominoVfxType type, Vector3 position)
+        {
+            if (_pools.TryGetValue(type, out VfxPool pool))
+            {
+                pool.Play(position);
+            }
         }
 
         public void SpawnExhaustPuff(Vector3 carPos, Vector3 forward)
         {
-            Vector3 backPos = carPos - forward * 0.45f + Vector3.up * 0.18f;
-            backPos += new Vector3(Random.Range(-0.12f, 0.12f), 0f, Random.Range(-0.12f, 0.12f));
-
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = "ExhaustPuff";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(transform, false);
-            go.transform.position = backPos;
-
-            float r = Random.Range(0.14f, 0.24f);
-            go.transform.localScale = Vector3.one * r;
-
-            Material mat = new Material(_materials.GetTransparentUnlitMaterial("PuffBase", new Color(1f, 1f, 1f, 0.65f)));
-            Renderer rend = go.GetComponent<Renderer>();
-            rend.sharedMaterial = mat;
-
-            Vector3 vel = (-forward * 0.5f) + new Vector3(Random.Range(-0.35f, 0.35f), 0.25f, Random.Range(-0.35f, 0.35f));
-            _puffs.Add(new PuffItem
+            if (_exhaustEmitter == null)
             {
-                Obj = go,
-                Renderer = rend,
-                Material = mat,
-                Velocity = vel,
-                Radius = r,
-                Life = 0.42f,
-                MaxLife = 0.42f
-            });
-        }
-
-        public void SpawnConfetti(Vector3 origin, int count, CarColorType? focusColor = null)
-        {
-            CarColorType[] allColors =
-            {
-                CarColorType.Pink, CarColorType.Orange, CarColorType.Blue, CarColorType.Green,
-                CarColorType.Red, CarColorType.Purple, CarColorType.Yellow, CarColorType.Cyan
-            };
-
-            for (int i = 0; i < count; i++)
-            {
-                CarColorType chosen = (focusColor.HasValue && i % 2 == 0)
-                    ? focusColor.Value
-                    : allColors[Random.Range(0, allColors.Length)];
-
-                Color col = _palette.GetSwatch(chosen).TopHighlight;
-                GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                go.name = "Confetti";
-                Destroy(go.GetComponent<Collider>());
-                go.transform.SetParent(transform, false);
-                go.transform.position = origin + Vector3.up * 0.45f;
-                go.transform.localScale = new Vector3(Random.Range(0.14f, 0.24f), 0.03f, Random.Range(0.10f, 0.18f));
-                go.transform.rotation = Random.rotation;
-
-                Material mat = new Material(_materials.GetTransparentUnlitMaterial($"Confetti_{chosen}", col));
-                mat.SetColor("_BaseColor", col);
-                Renderer rend = go.GetComponent<Renderer>();
-                rend.sharedMaterial = mat;
-
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float horizSpeed = Random.Range(1.4f, 4.2f);
-                Vector3 vel = new Vector3(Mathf.Cos(angle) * horizSpeed, Random.Range(3.2f, 6.0f), Mathf.Sin(angle) * horizSpeed);
-
-                _confetti.Add(new ConfettiItem
-                {
-                    Obj = go,
-                    Material = mat,
-                    Color = col,
-                    Velocity = vel,
-                    AngularVel = Random.insideUnitSphere * 360f,
-                    Life = Random.Range(0.85f, 1.35f)
-                });
+                return;
             }
-        }
 
-        public void SpawnRipple(Vector3 pos, float startScale, float maxScale, Color color)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "RippleRing";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(transform, false);
-            go.transform.position = new Vector3(pos.x, 0.15f, pos.z);
-            go.transform.localScale = new Vector3(startScale, 0.015f, startScale);
+            Vector3 backPos = carPos - forward * EXHAUST_BACK_OFFSET + Vector3.up * EXHAUST_HEIGHT;
+            backPos += new Vector3(Random.Range(-0.1f, 0.1f), 0f, Random.Range(-0.1f, 0.1f));
 
-            Material mat = new Material(_materials.GetTransparentUnlitMaterial("RippleBase", color));
-            mat.SetColor("_BaseColor", color);
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-
-            _ripples.Add(new RippleItem
+            ParticleSystem.EmitParams emit = new ParticleSystem.EmitParams
             {
-                Obj = go,
-                Material = mat,
-                Color = color,
-                CurrentScale = startScale,
-                MaxScale = maxScale,
-                Alpha = 0.85f
-            });
+                position = backPos,
+                velocity = (-forward * 0.55f) + new Vector3(Random.Range(-0.3f, 0.3f), 0.35f, Random.Range(-0.3f, 0.3f)),
+                applyShapeToPosition = false
+            };
+            _exhaustEmitter.Emit(emit, 1);
         }
 
         public void SpawnFloatingText(Vector3 pos, string text, Color color)
         {
-            GameObject go = new GameObject("FloatingComboText");
-            go.transform.SetParent(transform, false);
-            go.transform.position = pos + Vector3.up * 1.1f;
-            go.transform.rotation = Quaternion.Euler(70f, 0f, 0f);
-
-            TextMeshPro tmp = go.AddComponent<TextMeshPro>();
-            tmp.text = text;
-            tmp.fontSize = 6.5f;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.alignment = TextAlignmentOptions.Center;
-            tmp.color = color;
-            tmp.outlineWidth = 0.25f;
-            tmp.outlineColor = new Color32(30, 37, 77, 255);
-            tmp.rectTransform.sizeDelta = new Vector2(6f, 2f);
-
-            _floatingTexts.Add(new FloatingTextItem
-            {
-                Obj = go,
-                Text = tmp,
-                Color = color,
-                Life = 1.05f
-            });
+            FloatingTextItem item = _floatingTextPool.Count > 0 ? _floatingTextPool.Pop() : CreateFloatingText();
+            item.Obj.SetActive(true);
+            item.Obj.transform.position = pos + Vector3.up * 1.1f;
+            item.Text.text = text;
+            item.Color = color;
+            item.Text.color = color;
+            item.Life = FLOATING_TEXT_LIFE;
+            _floatingTexts.Add(item);
         }
 
         public void UpdateEffects(float dt)
         {
-            for (int i = _puffs.Count - 1; i >= 0; i--)
-            {
-                PuffItem p = _puffs[i];
-                p.Obj.transform.position += p.Velocity * dt;
-                p.Radius += dt * 0.22f;
-                p.Obj.transform.localScale = Vector3.one * p.Radius;
-                p.Life -= dt;
-
-                float alpha = Mathf.Max(0f, (p.Life / p.MaxLife) * 0.65f);
-                p.Material.SetColor("_BaseColor", new Color(1f, 1f, 1f, alpha));
-
-                if (p.Life <= 0f)
-                {
-                    Destroy(p.Material);
-                    Destroy(p.Obj);
-                    _puffs.RemoveAt(i);
-                }
-            }
-
-            for (int i = _confetti.Count - 1; i >= 0; i--)
-            {
-                ConfettiItem c = _confetti[i];
-                c.Velocity.y -= GRAVITY * dt;
-                c.Obj.transform.position += c.Velocity * dt;
-                c.Obj.transform.Rotate(c.AngularVel * dt);
-                c.Life -= dt;
-
-                Color col = c.Color;
-                col.a = Mathf.Clamp01(c.Life * 2f);
-                c.Material.SetColor("_BaseColor", col);
-
-                if (c.Life <= 0f)
-                {
-                    Destroy(c.Material);
-                    Destroy(c.Obj);
-                    _confetti.RemoveAt(i);
-                }
-            }
-
-            for (int i = _ripples.Count - 1; i >= 0; i--)
-            {
-                RippleItem r = _ripples[i];
-                r.CurrentScale += (r.MaxScale - r.CurrentScale) * Mathf.Min(1f, dt * 11f);
-                r.Obj.transform.localScale = new Vector3(r.CurrentScale, 0.015f, r.CurrentScale);
-                r.Alpha -= dt * 2.5f;
-
-                Color col = r.Color;
-                col.a = Mathf.Max(0f, r.Alpha);
-                r.Material.SetColor("_BaseColor", col);
-
-                if (r.Alpha <= 0f)
-                {
-                    Destroy(r.Material);
-                    Destroy(r.Obj);
-                    _ripples.RemoveAt(i);
-                }
-            }
-
             for (int i = _floatingTexts.Count - 1; i >= 0; i--)
             {
                 FloatingTextItem ft = _floatingTexts[i];
@@ -255,7 +116,7 @@ namespace CarDominoLoop
 
                 if (ft.Life <= 0f)
                 {
-                    Destroy(ft.Obj);
+                    ReleaseFloatingText(ft);
                     _floatingTexts.RemoveAt(i);
                 }
             }
@@ -280,10 +141,83 @@ namespace CarDominoLoop
             float ringProgress = (time * 1.4f) % 1f;
             float ringScale = Mathf.Lerp(0.8f, 1.85f, ringProgress);
             _tutorialRing.localScale = new Vector3(ringScale, 0.02f, ringScale);
-            _tutorialPointer.localPosition = new Vector3(0.18f, 0.32f, -0.22f);
+            _tutorialPointer.localPosition = new Vector3(0.05f, 0.25f, -0.05f);
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                _tutorialPointer.rotation = cam.transform.rotation;
+            }
         }
 
         // ========================= PRIVATE METHODS =======================
+
+        private void BuildPools()
+        {
+            if (_poolRoot != null)
+            {
+                return;
+            }
+
+            _poolRoot = new GameObject("VfxPools").transform;
+            _poolRoot.SetParent(transform, false);
+
+            if (_library == null)
+            {
+                _library = Resources.Load<CarDominoVfxLibrarySO>(VFX_LIBRARY_RESOURCE_PATH);
+            }
+
+            if (_library == null)
+            {
+                Debug.LogWarning("[CarDominoEffectsView] VFX library missing. Run RTTools/Car Domino Loop/Build Car VFX Library.");
+                return;
+            }
+
+            foreach (CarDominoVfxEntry entry in _library.Entries)
+            {
+                if (entry == null || entry.Prefab == null)
+                {
+                    continue;
+                }
+
+                if (entry.Type == CarDominoVfxType.ExhaustPuff)
+                {
+                    _exhaustEmitter = Instantiate(entry.Prefab, _poolRoot, false);
+                    _exhaustEmitter.name = "ExhaustEmitter";
+                    continue;
+                }
+
+                _pools[entry.Type] = new VfxPool(entry, _poolRoot);
+            }
+
+            for (int i = 0; i < FLOATING_TEXT_POOL_SIZE; i++)
+            {
+                _floatingTextPool.Push(CreateFloatingText());
+            }
+        }
+
+        private FloatingTextItem CreateFloatingText()
+        {
+            GameObject go = new GameObject("FloatingComboText");
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = Quaternion.Euler(70f, 0f, 0f);
+
+            TextMeshPro tmp = go.AddComponent<TextMeshPro>();
+            tmp.fontSize = 6.5f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.outlineWidth = 0.25f;
+            tmp.outlineColor = new Color32(30, 37, 77, 255);
+            tmp.rectTransform.sizeDelta = new Vector2(6f, 2f);
+            go.SetActive(false);
+
+            return new FloatingTextItem { Obj = go, Text = tmp };
+        }
+
+        private void ReleaseFloatingText(FloatingTextItem item)
+        {
+            item.Obj.SetActive(false);
+            _floatingTextPool.Push(item);
+        }
 
         private void EnsureTutorialVisual()
         {
@@ -304,46 +238,54 @@ namespace CarDominoLoop
             ring.GetComponent<Renderer>().sharedMaterial = _materials.GetTransparentUnlitMaterial("TutRing", new Color(1f, 1f, 1f, 0.55f));
             _tutorialRing = ring.transform;
 
-            GameObject pointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            pointer.name = "PointerFinger";
-            Destroy(pointer.GetComponent<Collider>());
+            GameObject pointer = new GameObject("PointerHand");
             pointer.transform.SetParent(_tutorialHandRoot, false);
-            pointer.transform.localScale = new Vector3(0.45f, 0.45f, 0.65f);
-            pointer.GetComponent<Renderer>().sharedMaterial = _materials.GetLitMaterial("TutHand", new Color(1f, 0.87f, 0.68f), 0.3f);
+            pointer.transform.localScale = Vector3.one * TUTORIAL_HAND_SCALE;
+            SpriteRenderer handRenderer = pointer.AddComponent<SpriteRenderer>();
+            handRenderer.sprite = Resources.Load<Sprite>(TUTORIAL_HAND_SPRITE_PATH);
+            handRenderer.sortingOrder = 50;
+            handRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            handRenderer.receiveShadows = false;
             _tutorialPointer = pointer.transform;
 
             _tutorialHandRoot.gameObject.SetActive(false);
         }
 
-        private class PuffItem
+        private class VfxPool
         {
-            public GameObject Obj;
-            public Renderer Renderer;
-            public Material Material;
-            public Vector3 Velocity;
-            public float Radius;
-            public float Life;
-            public float MaxLife;
-        }
+            private readonly List<ParticleSystem> _instances = new List<ParticleSystem>();
+            private readonly Vector3 _offset;
+            private int _next;
 
-        private class ConfettiItem
-        {
-            public GameObject Obj;
-            public Material Material;
-            public Color Color;
-            public Vector3 Velocity;
-            public Vector3 AngularVel;
-            public float Life;
-        }
+            public VfxPool(CarDominoVfxEntry entry, Transform parent)
+            {
+                _offset = entry.Offset;
+                int count = Mathf.Max(1, entry.PoolSize);
+                for (int i = 0; i < count; i++)
+                {
+                    ParticleSystem instance = Instantiate(entry.Prefab, parent, false);
+                    instance.name = $"{entry.Type}_{i}";
+                    instance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                    _instances.Add(instance);
+                }
+            }
 
-        private class RippleItem
-        {
-            public GameObject Obj;
-            public Material Material;
-            public Color Color;
-            public float CurrentScale;
-            public float MaxScale;
-            public float Alpha;
+            public void Play(Vector3 position)
+            {
+                ParticleSystem instance = _instances[_next];
+                _next = (_next + 1) % _instances.Count;
+                instance.transform.position = position + _offset;
+                instance.Clear(true);
+                instance.Play(true);
+            }
+
+            public void StopAll()
+            {
+                for (int i = 0; i < _instances.Count; i++)
+                {
+                    _instances[i].Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                }
+            }
         }
 
         private class FloatingTextItem

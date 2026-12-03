@@ -10,17 +10,28 @@ namespace CarDominoLoop
         private const string MOBILE_LIT_SHADER = "Custom/MobileLit";
         private const string FALLBACK_URP_SHADER = "Universal Render Pipeline/Lit";
         private const string UNLIT_URP_SHADER = "Universal Render Pipeline/Unlit";
+        private const string LIT_TEMPLATE_PATH = "MaterialTemplates/Tpl_MobileLit";
+        private const string UNLIT_TEMPLATE_PATH = "MaterialTemplates/Tpl_Unlit";
+        private const string UNLIT_TRANSPARENT_TEMPLATE_PATH = "MaterialTemplates/Tpl_UnlitTransparent";
 
         // =================== PRIVATE/PROTECTED FIELDS ====================
 
         private readonly Shader _litShader;
         private readonly Shader _unlitShader;
+        private readonly Material _litTemplate;
+        private readonly Material _unlitTemplate;
+        private readonly Material _unlitTransparentTemplate;
         private readonly Dictionary<string, Material> _cache = new Dictionary<string, Material>();
 
         // ========================= PUBLIC METHODS ========================
 
         public MaterialFactory()
         {
+            // Template material assets keep the shaders and their keyword variants in player builds
+            _litTemplate = Resources.Load<Material>(LIT_TEMPLATE_PATH);
+            _unlitTemplate = Resources.Load<Material>(UNLIT_TEMPLATE_PATH);
+            _unlitTransparentTemplate = Resources.Load<Material>(UNLIT_TRANSPARENT_TEMPLATE_PATH);
+
             _litShader = Shader.Find(MOBILE_LIT_SHADER);
             if (_litShader == null)
             {
@@ -41,10 +52,8 @@ namespace CarDominoLoop
                 return cached;
             }
 
-            Material mat = new Material(_litShader)
-            {
-                name = $"Mat_{key}"
-            };
+            Material mat = _litTemplate != null ? new Material(_litTemplate) : new Material(_litShader);
+            mat.name = $"Mat_{key}";
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", metallic);
@@ -59,10 +68,8 @@ namespace CarDominoLoop
                 return cached;
             }
 
-            Material mat = new Material(_unlitShader)
-            {
-                name = $"Mat_Unlit_{key}"
-            };
+            Material mat = _unlitTemplate != null ? new Material(_unlitTemplate) : new Material(_unlitShader);
+            mat.name = $"Mat_Unlit_{key}";
             mat.SetColor("_BaseColor", color);
             _cache[key] = mat;
             return mat;
@@ -73,6 +80,14 @@ namespace CarDominoLoop
             if (_cache.TryGetValue(key, out Material cached) && cached != null)
             {
                 return cached;
+            }
+
+            if (_unlitTransparentTemplate != null)
+            {
+                Material fromTemplate = new Material(_unlitTransparentTemplate) { name = $"Mat_Trans_{key}" };
+                fromTemplate.SetColor("_BaseColor", color);
+                _cache[key] = fromTemplate;
+                return fromTemplate;
             }
 
             Material mat = new Material(_unlitShader)

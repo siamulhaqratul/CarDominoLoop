@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb64fec479c1e41fb970c0e5ca7a1ff9, type: 3}
+  m_Name: CarEyesSheet_Temp
+  m_EditorClassIdentifier: 
+  _clips:
+  - _expression: 0
+    _frames:
+    - {fileID: 21300000, guid: e3c97378ef38c49e4835a452e3028508, type: 3}
+    _framesPerSecond: 1
+    _loop: 1
+  - _expression: 1
+    _frames:
+    - {fileID: 21300000, guid: c4a8805b11f844deca6acaa77cdaf277, type: 3}
+    - {fileID: 21300000, guid: 1f2da969bcddd43c59dbc265490e5593, type: 3}
+    - {fileID: 21300000, guid: 1f2da969bcddd43c59dbc265490e5593, type: 3}
+    - {fileID: 21300000, guid: c4a8805b11f844deca6acaa77cdaf277, type: 3}
+    _framesPerSecond: 20
+    _loop: 0
+  - _expression: 2
+    _frames:
+    - {fileID: 21300000, guid: 108d30ef27dca48cd9bfcd37ee728262, type: 3}
+    _framesPerSecond: 1
+    _loop: 1
+  - _expression: 3
+    _frames:
+    - {fileID: 21300000, guid: 8e793495eca094397910e3a4153170f3, type: 3}
+    _framesPerSecond: 1
+    _loop: 1
+  - _expression: 4
+    _frames:
+    - {fileID: 21300000, guid: c52f4fdb099744099b6fc8f2952dbc81, type: 3}
+    _framesPerSecond: 1
+    _loop: 1
+  - _expression: 5
+    _frames:
+    - {fileID: 21300000, guid: 70fb020b5c79146d8aa669862a8367dd, type: 3}
+    _framesPerSecond: 1
+    _loop: 1
+  - _expression: 6
+    _frames:
+    - {fileID: 21300000, guid: c9070aedd422a4493987fa1dd5b93f09, type: 3}
+    - {fileID: 21300000, guid: 8840135c4e5764c75aeeac3536253bd0, type: 3}
+    - {fileID: 21300000, guid: 084898a7b04f045dd8de686566034a2a, type: 3}
+    _framesPerSecond: 10
+    _loop: 1
+  _blinkIntervalRange: {x: 2.2, y: 5.2}
+  _eyesWorldSize: {x: 0.62, y: 0.31}

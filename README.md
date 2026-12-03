@@ -21,3 +21,11 @@ Tap cars from the bottom launch queue to send them onto a counter-clockwise roun
 - **Target:** Mobile Portrait (`9:16`, `1080×1920` reference resolution)
 - **Company / Product:** `Ratul` / `Car Domino Loop`
 - **Bundle ID:** `com.ratul.cardominoloop`
+
+## Car Visuals Pipeline (Mini_Car)
+- **Source model:** `Assets/GameAssets/Art Graphics/Models/Cars/Mini_Car.fbx` (import settings are enforced by `CarModelImportPostprocessor`).
+- **RTTools → Car Domino Loop → Build Car Visual Assets:** splits the FBX into body + 4 wheel meshes (pivot at each hub), tags temporary colour regions (paint / black / white) into vertex colours, generates temporary eye sprites, the 9 `Custom/CarPaint` colour materials and `CarUnit_Mini.prefab`, and writes `Assets/Resources/CarVisualConfig.asset`. Re-run it whenever the artist updates the FBX.
+- **Final art swap (no code changes):** texture → enable *Use Texture* on the `Car_*` materials and assign Albedo + Paint Mask; eye sprite sheet → replace sprites in `CarEyesSheet_Temp.asset` (or point `CarVisualConfig` at a new `CarEyesSheetSO`).
+- **Motion tuning:** wheel spin, steering, lean, bounce, squash & stretch live in `CarVisualConfig → Motion`.
+- **RTTools → Car Domino Loop → Build Car VFX Library:** copies the Epic Toon FX effects we use into `Assets/GameAssets/VFX Effects/Particles/Car/`, converts their materials to URP particles (soft particles off) and writes `Assets/Resources/CarDominoVfxLibrary.asset`.
+- **RTTools → Car Domino Loop → Build Runtime Material Templates:** template materials in `Resources/MaterialTemplates` keep runtime-created materials' shaders in player builds.

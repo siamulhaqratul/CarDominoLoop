@@ -10,11 +10,20 @@ namespace CarDominoLoop
         // =========================== CONSTANTS ===========================
 
         private const string PALETTE_RESOURCE_PATH = "CarColorPalette";
+        private const string CAR_VISUAL_CONFIG_RESOURCE_PATH = "CarVisualConfig";
+        private const float TRACK_CAR_Y_OFFSET = 0.08f;
+        private const float ROOF_PIN_CLEARANCE = 0.035f;
+        private const string CONTINUE_AD_PLACEMENT = "continue_after_jam";
+        private const float AIR_LIFT_ARC_HEIGHT = 1.4f;
+        private const float TRACK_CAR_SIZE_SCALE = 1.02f;
+        private const float CAMERA_BOX_MAX_Y = 1.55f;
+        private const float SURPRISED_ON_BLOCK_SECONDS = 0.7f;
 
         // ================= SERIALIZED FIELDS (INSPECTOR) =================
 
         [Header("Car Domino Loop References")]
         [SerializeField] private CarColorPaletteSO _colorPalette;
+        [SerializeField] private CarVisualConfigSO _carVisualConfig;
         [SerializeField] private ConveyorTrackView _trackView;
         [SerializeField] private ParkingLotView _parkingLotView;
         [SerializeField] private ShutterLaneView _shutterView;
@@ -31,9 +40,13 @@ namespace CarDominoLoop
         private readonly Dictionary<int, CarUnit> _activeCarViews = new Dictionary<int, CarUnit>();
         private readonly Stack<CarUnit> _carPool = new Stack<CarUnit>();
         private readonly HashSet<int> _seenIdsThisFrame = new HashSet<int>();
+        private readonly List<int> _recycleBuffer = new List<int>();
+        private readonly IRewardedAdService _adService = new RewardedAdStub();
 
         private MaterialFactory _materials;
         private Transform _carsRoot;
+        private int _createdCarViews;
+        private bool _jamWarningShown;
         private Vector3 _baseCameraPos;
         private float _shakeTimer;
         private bool _modalScheduled;
@@ -42,6 +55,7 @@ namespace CarDominoLoop
         private Rect _lastCamSafeArea;
         private bool _lastCamDockVisible;
         private float _levelMinQueueZ = -6.2f;
+        private bool _continueUsed;
 
         // =========================== PROPERTIES ==========================
 
@@ -68,7 +82,13 @@ namespace CarDominoLoop
                 _colorPalette.PopulateDefaultGddPalette();
             }
 
+            if (_carVisualConfig == null)
+            {
+                _carVisualConfig = Resources.Load<CarVisualConfigSO>(CAR_VISUAL_CONFIG_RESOURCE_PATH);
+            }
+
             EnsureSceneComponents();
+            PrewarmCarPool();
             SubscribeSimulationEvents();
             SubscribeUiEvents();
 
@@ -92,9 +112,14 @@ namespace CarDominoLoop
         private void Update()
         {
             float rawDt = Time.deltaTime;
-            HandlePointerInput();
+            bool popupOpen = _uiManager != null && _uiManager.IsAnyPopupOpen;
+            if (!popupOpen)
+            {
+                HandlePointerInput();
+                _simulation.Step(rawDt);
+            }
 
-            _simulation.Step(rawDt);
+            UpdateJamWarning();
 
             if (_dioramaView != null)
             {
@@ -103,12 +128,13 @@ namespace CarDominoLoop
 
             if (_trackView != null)
             {
-                _trackView.UpdateVisuals(rawDt, _simulation.SpeedMultiplier, _simulation.TrackCars.Count, _simulation.MaxTrackCapacity);
+                float beltSpeed = (popupOpen || _simulation.IsTrackPaused) ? 0f : _simulation.SpeedMultiplier;
+                _trackView.UpdateVisuals(rawDt, beltSpeed, _simulation.TrackCars.Count, _simulation.MaxTrackCapacity);
             }
 
             if (_parkingLotView != null)
             {
-                _parkingLotView.UpdateColumnHighlights(_simulation.Columns, Time.time);
+                _parkingLotView.UpdateColumnHighlights(_simulation.Columns, Time.time, _simulation.ActiveBooster == BoosterType.EjectCol);
             }
 
             if (_shutterView != null)
@@ -125,7 +151,7 @@ namespace CarDominoLoop
             SyncCarViews();
             UpdateCameraShake(rawDt);
 
-            bool dockVisible = _simulation.IsBoosterUnlocked(BoosterType.AnyQueue);
+            bool dockVisible = _simulation.IsAnyBoosterUnlocked();
             if (Screen.width != _lastCamScreenW
                 || Screen.height != _lastCamScreenH
                 || Screen.safeArea != _lastCamSafeArea
@@ -169,6 +195,7 @@ namespace CarDominoLoop
             }
 
             _modalScheduled = false;
+            _continueUsed = false;
             _shakeTimer = 0f;
             ReturnAllCarsToPool();
             _effectsView.ClearAll();
@@ -181,16 +208,20 @@ namespace CarDominoLoop
             {
                 maxQueueRows = Mathf.Max(maxQueueRows, _simulation.QueueLanes[l].Cars.Count);
             }
-            float deepRowZ = layout.QueueTopZ - Mathf.Max(0, maxQueueRows - 1) * layout.QueueRowStep - layout.QueueCarLength * 0.65f;
-            _levelMinQueueZ = Mathf.Min(deepRowZ, layout.QueueTopZ - layout.QueueCarLength * 1.15f);
+            float deepRowZ = layout.QueueTopZ - Mathf.Max(0, maxQueueRows - 1) * layout.QueueRowStep - layout.QueueCarLength * 0.70f;
+            _levelMinQueueZ = deepRowZ;
 
-            _trackView.BuildTrack(_simulation.Track, layout, _materials);
+            _trackView.BuildTrack(_simulation.Track, layout, _materials, _simulation.QueueLanes.Count);
             _parkingLotView.BuildLot(layout, _simulation.Columns.Count, _simulation.QueueLanes.Count, _colorPalette, _materials);
-            _shutterView.BuildShutters(layout, _simulation.Columns, _colorPalette, _materials);
+            _shutterView.BuildShutters(layout, _simulation.Columns, _colorPalette, _materials, _carVisualConfig);
+            float queueCarScale = _carVisualConfig.GetUniformScale(layout.QueueCarWidth, layout.QueueCarLength);
+            _linkRodView.SetRoofPinHeight(_carVisualConfig.ModelSize.y * queueCarScale + ROOF_PIN_CLEARANCE);
             _dioramaView.BuildEnvironment(layout, _simulation.QueueLanes.Count, _materials);
 
+            SyncClearedLevelsFromSave();
             _uiManager.BindLevelInfo(wrapped, total, levelSO.LevelTitle, _clearedLevels);
-            _uiManager.UpdateToggleStates(_audioController.IsSoundEnabled(), _audioController.IsHapticsEnabled());
+            RefreshToggleStates();
+            UpdateProgressSets();
             _uiManager.UpdateBoosterDock(_simulation);
 
             ConfigureTopDownCamera();
@@ -264,8 +295,12 @@ namespace CarDominoLoop
                     ProjectWorldBox(candidateCamPos, fwd, right, camUp, tanHalfH, tanHalfV, halfW, minZ, maxZ, boxMaxY,
                         out pMinX, out pMaxX, out pMinY, out pMaxY);
 
+                    float spanY = pMaxY - pMinY;
+                    float slackY = Mathf.Max(0f, (targetMaxY - targetMinY) - spanY);
+                    float desiredMidY = targetMidY - slackY * 0.32f;
+
                     float errX = (pMinX + pMaxX) * 0.5f - targetMidX;
-                    float errY = (pMinY + pMaxY) * 0.5f - targetMidY;
+                    float errY = (pMinY + pMaxY) * 0.5f - desiredMidY;
                     lookX += errX * (2f * d * tanHalfH);
                     lookZ += errY * (2f * d * tanHalfV) / camUpZ;
                 }
@@ -350,7 +385,7 @@ namespace CarDominoLoop
             int w = Mathf.Max(1, Screen.width);
             int h = Mathf.Max(1, Screen.height);
             float aspect = w / (float)h;
-            bool dockVisible = _simulation.IsBoosterUnlocked(BoosterType.AnyQueue);
+            bool dockVisible = _simulation.IsAnyBoosterUnlocked();
 
             _lastCamScreenW = w;
             _lastCamScreenH = h;
@@ -368,8 +403,8 @@ namespace CarDominoLoop
 
             DominoWorldLayout layout = _simulation.Layout;
             bool hasLayout = layout.RoadWidth > 0.1f;
-            float halfW = hasLayout ? Mathf.Max(4.95f, layout.RoadWidth * 0.5f + layout.RoadThickness * 0.5f + 0.42f) : 5.16f;
-            float maxZ = hasLayout ? layout.RoadCenterZ + layout.RoadHeight * 0.5f + layout.RoadThickness * 0.5f + 0.95f : 6.74f;
+            float halfW = hasLayout ? Mathf.Max(4.85f, layout.RoadWidth * 0.5f + layout.RoadThickness * 0.5f + 0.24f) : 4.98f;
+            float maxZ = hasLayout ? Mathf.Max(9.15f, layout.RoadCenterZ + layout.RoadHeight * 0.5f + layout.RoadThickness * 0.5f + 3.35f) : 9.15f;
             float minZ = hasLayout ? _levelMinQueueZ : -6.2f;
 
             const float verticalFov = 42f;
@@ -383,7 +418,7 @@ namespace CarDominoLoop
                 halfW,
                 minZ,
                 maxZ,
-                0.65f,
+                CAMERA_BOX_MAX_Y,
                 out Vector3 camPos,
                 out Vector3 lookTarget);
 
@@ -566,6 +601,8 @@ namespace CarDominoLoop
             _seenIdsThisFrame.Clear();
             DominoWorldLayout layout = _simulation.Layout;
             float time = Time.time;
+            float deltaTime = Time.deltaTime;
+            bool isJammed = _simulation.Status == GamePlayStatus.Lost || _simulation.JamTimer > 0f;
 
             // 1. Parking Columns (car faces DOWN = Vector3.back)
             for (int c = 0; c < _simulation.Columns.Count; c++)
@@ -576,12 +613,12 @@ namespace CarDominoLoop
                     SimParkedCar car = col.Cars[r];
                     _seenIdsThisFrame.Add(car.Id);
                     CarUnit unit = GetOrSpawnCarView(car.Id);
-                    unit.transform.position = new Vector3(col.X, 0f, car.Z);
-                    unit.transform.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+                    unit.transform.SetPositionAndRotation(new Vector3(col.X, 0f, car.Z), Quaternion.LookRotation(Vector3.back, Vector3.up));
                     bool isFrontLine = r == col.Cars.Count - 1;
                     bool showEyes = isFrontLine && col.ShutterProgress < 0.35f;
                     bool ejectTarget = _simulation.ActiveBooster == BoosterType.EjectCol && isFrontLine && !col.HasShutter;
 
+                    unit.SetContext(CarViewContext.Column);
                     unit.ConfigureState(
                         car.Id,
                         car.Color,
@@ -592,6 +629,7 @@ namespace CarDominoLoop
                         layout.CarLength * car.Scale,
                         car.RevealFlash,
                         time);
+                    unit.TickVisuals(deltaTime, showEyes);
                 }
             }
 
@@ -601,8 +639,8 @@ namespace CarDominoLoop
                 SimExitingCar ec = _simulation.ExitingCars[i];
                 _seenIdsThisFrame.Add(ec.Id);
                 CarUnit unit = GetOrSpawnCarView(ec.Id);
-                unit.transform.position = ec.Position;
-                unit.transform.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+                unit.transform.SetPositionAndRotation(ec.Position, Quaternion.LookRotation(Vector3.back, Vector3.up));
+                unit.SetContext(CarViewContext.Exiting);
                 unit.ConfigureState(
                     ec.Id,
                     ec.Color,
@@ -613,6 +651,7 @@ namespace CarDominoLoop
                     layout.CarLength,
                     0f,
                     time);
+                unit.TickVisuals(deltaTime, false);
             }
 
             // 3. Bottom Launch Queue Lanes (car faces UP = Vector3.forward)
@@ -630,20 +669,29 @@ namespace CarDominoLoop
                     _seenIdsThisFrame.Add(car.Id);
                     CarUnit unit = GetOrSpawnCarView(car.Id);
                     float shakeX = car.ShakeTimer > 0f ? Mathf.Sin(car.ShakeTimer * 55f) * 0.12f : 0f;
-                    unit.transform.position = new Vector3(lane.X + shakeX, 0f, car.Z);
-                    unit.transform.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+                    unit.transform.SetPositionAndRotation(new Vector3(lane.X + shakeX, 0f, car.Z), Quaternion.LookRotation(Vector3.forward, Vector3.up));
                     bool isLaunchableCar = airLiftMode
                         || (canLaunch && (r == 0 || (car.LinkGroupId != -1 && car.LinkGroupId == frontGroupId)));
+                    bool showEyes = r == 0;
+
+                    unit.SetContext(CarViewContext.Queue);
                     unit.ConfigureState(
                         car.Id,
                         car.Color,
                         car.IsMystery,
-                        r == 0,
+                        showEyes,
                         isLaunchableCar,
                         layout.QueueCarWidth,
                         layout.QueueCarLength,
                         0f,
                         time);
+
+                    if (car.ShakeTimer > 0f)
+                    {
+                        unit.PlayExpression(CarEyeExpression.Surprised, SURPRISED_ON_BLOCK_SECONDS);
+                    }
+
+                    unit.TickVisuals(deltaTime, showEyes);
                 }
             }
 
@@ -653,42 +701,56 @@ namespace CarDominoLoop
                 SimTrackCar tc = _simulation.TrackCars[i];
                 _seenIdsThisFrame.Add(tc.Id);
                 CarUnit unit = GetOrSpawnCarView(tc.Id);
-                unit.transform.position = tc.Position + new Vector3(0f, 0.08f, 0f);
                 Vector3 fwd = tc.Forward.sqrMagnitude > 0.001f ? tc.Forward : Vector3.forward;
-                unit.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up);
+                float sizeBlend = 1f;
+                float liftY = 0f;
+                if (tc.Phase == CarTransitPhase.Launching)
+                {
+                    sizeBlend = 1f - Mathf.Pow(1f - Mathf.Clamp01(tc.T), 3f);
+                    if (tc.IsAirLifted)
+                    {
+                        liftY = Mathf.Sin(sizeBlend * Mathf.PI) * AIR_LIFT_ARC_HEIGHT;
+                    }
+                }
+
+                float carWidth = Mathf.Lerp(layout.QueueCarWidth, layout.CarWidth * TRACK_CAR_SIZE_SCALE, sizeBlend);
+                float carLength = Mathf.Lerp(layout.QueueCarLength, layout.CarLength * TRACK_CAR_SIZE_SCALE, sizeBlend);
+                unit.transform.SetPositionAndRotation(tc.Position + new Vector3(0f, TRACK_CAR_Y_OFFSET + liftY, 0f), Quaternion.LookRotation(fwd, Vector3.up));
+                unit.SetContext(CarViewContext.Track);
                 unit.ConfigureState(
                     tc.Id,
                     tc.Color,
                     tc.IsMystery,
                     true,
                     false,
-                    layout.CarWidth * 1.02f,
-                    layout.CarLength * 1.02f,
+                    carWidth,
+                    carLength,
                     tc.RevealFlash,
                     time);
+
+                if (isJammed)
+                {
+                    unit.HoldExpression(CarEyeExpression.Dizzy);
+                }
+
+                unit.TickVisuals(deltaTime, false);
             }
 
             // Recycle unused CarUnits
-            List<int> toRecycle = null;
-            foreach (int id in _activeCarViews.Keys)
+            _recycleBuffer.Clear();
+            foreach (KeyValuePair<int, CarUnit> pair in _activeCarViews)
             {
-                if (!_seenIdsThisFrame.Contains(id))
+                if (!_seenIdsThisFrame.Contains(pair.Key))
                 {
-                    if (toRecycle == null) toRecycle = new List<int>();
-                    toRecycle.Add(id);
+                    _recycleBuffer.Add(pair.Key);
                 }
             }
 
-            if (toRecycle != null)
+            for (int i = 0; i < _recycleBuffer.Count; i++)
             {
-                for (int i = 0; i < toRecycle.Count; i++)
-                {
-                    int id = toRecycle[i];
-                    CarUnit unit = _activeCarViews[id];
-                    _activeCarViews.Remove(id);
-                    unit.gameObject.SetActive(false);
-                    _carPool.Push(unit);
-                }
+                int id = _recycleBuffer[i];
+                ReleaseCarView(_activeCarViews[id]);
+                _activeCarViews.Remove(id);
             }
 
             // Sync elastic link rods
@@ -702,30 +764,49 @@ namespace CarDominoLoop
                 return existing;
             }
 
-            CarUnit unit;
-            if (_carPool.Count > 0)
-            {
-                unit = _carPool.Pop();
-                unit.gameObject.SetActive(true);
-            }
-            else
-            {
-                GameObject go = new GameObject($"CarUnit_{carId}");
-                go.transform.SetParent(_carsRoot, false);
-                unit = go.AddComponent<CarUnit>();
-                unit.BuildVisuals(_colorPalette, _materials);
-            }
-
+            CarUnit unit = _carPool.Count > 0 ? _carPool.Pop() : CreateCarView();
+            unit.gameObject.SetActive(true);
             _activeCarViews[carId] = unit;
             return unit;
+        }
+
+        private CarUnit CreateCarView()
+        {
+            CarUnit unit = Instantiate(_carVisualConfig.CarPrefab, _carsRoot, false);
+            unit.name = $"CarUnit_{_createdCarViews}";
+            unit.Initialize(_carVisualConfig, _colorPalette, _createdCarViews * 7919);
+            _createdCarViews++;
+            return unit;
+        }
+
+        private void ReleaseCarView(CarUnit unit)
+        {
+            unit.ResetForReuse();
+            unit.gameObject.SetActive(false);
+            _carPool.Push(unit);
+        }
+
+        private void PrewarmCarPool()
+        {
+            if (_carVisualConfig == null || _carVisualConfig.CarPrefab == null)
+            {
+                Debug.LogError("[CarDominoGameManager] CarVisualConfig or its car prefab is missing. Run RTTools/Car Domino Loop/Build Car Visual Assets.");
+                return;
+            }
+
+            for (int i = _createdCarViews; i < _carVisualConfig.PrewarmCount; i++)
+            {
+                CarUnit unit = CreateCarView();
+                unit.gameObject.SetActive(false);
+                _carPool.Push(unit);
+            }
         }
 
         private void ReturnAllCarsToPool()
         {
             foreach (CarUnit unit in _activeCarViews.Values)
             {
-                unit.gameObject.SetActive(false);
-                _carPool.Push(unit);
+                ReleaseCarView(unit);
             }
 
             _activeCarViews.Clear();
@@ -737,37 +818,41 @@ namespace CarDominoLoop
             string title = null;
             string desc = null;
 
-            switch (levelNumber)
+            if (levelNumber == BoosterConfigSO.GetUnlockLevel(BoosterType.AnyQueue))
+            {
+                key = "anyQueue";
+                title = "AIR-LIFT UNLOCKED!";
+                desc = "Tap Air-Lift, then tap ANY car in the bottom queue (even buried behind others) to fly it onto the conveyor!";
+            }
+            else if (levelNumber == BoosterConfigSO.GetUnlockLevel(BoosterType.AddSlot))
+            {
+                key = "addSlot";
+                title = "+1 TRACK SLOT UNLOCKED!";
+                desc = "Tap +1 Slot anytime to expand the conveyor loop capacity from 5/5 up to 7/7 and avoid traffic jams!";
+            }
+            else if (levelNumber == BoosterConfigSO.GetUnlockLevel(BoosterType.EjectCol))
+            {
+                key = "ejectCol";
+                title = "LANE EJECT UNLOCKED!";
+                desc = "Tap Eject, then tap ANY open parking lane to pop its front car straight onto the conveyor loop!";
+            }
+
+            switch (string.IsNullOrEmpty(key) ? levelNumber : 0)
             {
                 case 5:
                     key = "blocker_linked";
                     title = "LINKED CARS!";
                     desc = "Connected cars launch together as a pair! Clear any cars in front of both partners and make sure the track has 2 open slots.";
                     break;
-                case 7:
-                    key = "anyQueue";
-                    title = "AIR-LIFT UNLOCKED!";
-                    desc = "Tap Air-Lift, then tap ANY car in the bottom queue (even buried behind others) to fly it onto the conveyor!";
-                    break;
                 case 11:
                     key = "blocker_mystery";
                     title = "MYSTERY CARS!";
                     desc = "Mystery \"?\" cars hide their true color until they merge onto the conveyor track - plan your loop space carefully!";
                     break;
-                case 14:
-                    key = "addSlot";
-                    title = "+1 TRACK SLOT UNLOCKED!";
-                    desc = "Tap +1 Slot anytime to expand the conveyor loop capacity from 5/5 up to 7/7 and avoid traffic jams!";
-                    break;
                 case 21:
                     key = "blocker_shutter";
                     title = "SHUTTER LANES!";
-                    desc = "Shuttered lanes stay locked until you send a car matching the diagonal key-car parked on top of the shutter!";
-                    break;
-                case 22:
-                    key = "ejectCol";
-                    title = "LANE EJECT UNLOCKED!";
-                    desc = "Tap Eject, then tap ANY open parking lane to pop its front car straight onto the conveyor loop!";
+                    desc = "Shuttered lanes stay locked until you send a car matching the color chip on the shutter!";
                     break;
             }
 
@@ -817,6 +902,30 @@ namespace CarDominoLoop
 
             Vector3 targetPos = new Vector3(lane.X, 0f, lane.Cars[0].Z);
             _effectsView.UpdateTutorialHand(true, targetPos, Time.time);
+        }
+
+        private void SyncClearedLevelsFromSave()
+        {
+            if (gameplayData == null || gameplayData.clearedLevelIndices == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < gameplayData.clearedLevelIndices.Count; i++)
+            {
+                _clearedLevels.Add(gameplayData.clearedLevelIndices[i]);
+            }
+        }
+
+        private void UpdateJamWarning()
+        {
+            bool jamming = _simulation.JamTimer > 0f;
+            if (jamming && !_jamWarningShown && _effectsView != null)
+            {
+                _effectsView.PlayEffect(CarDominoVfxType.JamWarning, _simulation.Layout.BadgePosition);
+            }
+
+            _jamWarningShown = jamming;
         }
 
         private void UpdateCameraShake(float rawDt)
@@ -882,7 +991,11 @@ namespace CarDominoLoop
         {
             _uiManager.OnRestartClicked += HandleUiRestart;
             _uiManager.OnSoundToggleClicked += HandleUiSoundToggle;
+            _uiManager.OnMusicToggleClicked += HandleUiMusicToggle;
             _uiManager.OnHapticsToggleClicked += HandleUiHapticsToggle;
+            _uiManager.OnBoosterCancelClicked += HandleUiBoosterCancel;
+            _uiManager.OnContinueClicked += HandleUiContinue;
+            _uiManager.OnContinueBoosterPicked += HandleUiContinueBoosterPicked;
             _uiManager.OnNextLevelClicked += HandleUiNextLevel;
             _uiManager.OnSelectLevelClicked += HandleUiSelectLevel;
             _uiManager.OnBoosterClicked += HandleUiBoosterClicked;
@@ -893,7 +1006,11 @@ namespace CarDominoLoop
             if (_uiManager == null) return;
             _uiManager.OnRestartClicked -= HandleUiRestart;
             _uiManager.OnSoundToggleClicked -= HandleUiSoundToggle;
+            _uiManager.OnMusicToggleClicked -= HandleUiMusicToggle;
             _uiManager.OnHapticsToggleClicked -= HandleUiHapticsToggle;
+            _uiManager.OnBoosterCancelClicked -= HandleUiBoosterCancel;
+            _uiManager.OnContinueClicked -= HandleUiContinue;
+            _uiManager.OnContinueBoosterPicked -= HandleUiContinueBoosterPicked;
             _uiManager.OnNextLevelClicked -= HandleUiNextLevel;
             _uiManager.OnSelectLevelClicked -= HandleUiSelectLevel;
             _uiManager.OnBoosterClicked -= HandleUiBoosterClicked;
@@ -909,14 +1026,14 @@ namespace CarDominoLoop
         {
             _audioController.PlayPopOut();
             _trackView.TriggerBadgeBounce(0.7f);
+            _effectsView.PlayEffect(CarDominoVfxType.PopText, tc.StartPos);
         }
 
         private void HandleMysteryRevealed(SimTrackCar tc)
         {
             _audioController.PlayMysteryReveal();
-            Color topCol = _colorPalette.GetSwatch(tc.Color).TopHighlight;
-            _effectsView.SpawnConfetti(tc.Position, 12, tc.Color);
-            _effectsView.SpawnRipple(tc.Position, 0.5f, 1.8f, topCol);
+            _effectsView.PlayEffect(CarDominoVfxType.RevealSparkle, tc.Position);
+            _effectsView.PlayEffect(CarDominoVfxType.RevealStars, tc.Position);
         }
 
         private void HandleCarEnteredColumn(int comboCount)
@@ -928,7 +1045,12 @@ namespace CarDominoLoop
         {
             _audioController.PlayLaneClear(comboCount);
             _shakeTimer = 0.24f;
-            _effectsView.SpawnConfetti(centerPos, 22, color);
+            _effectsView.PlayEffect(CarDominoVfxType.LaneClearConfetti, centerPos);
+            _effectsView.PlayEffect(CarDominoVfxType.LaneClearStars, centerPos);
+            if (comboCount >= 3)
+            {
+                _effectsView.PlayEffect(CarDominoVfxType.ChainWowText, centerPos);
+            }
 
             string[] praises = { "NICE!", "SUPER!", "COMBO!", "AMAZING!", "PERFECT!" };
             string msg = comboCount >= 3
@@ -942,7 +1064,7 @@ namespace CarDominoLoop
         {
             _audioController.PlayLaneClear(_simulation.ComboCount + 1);
             _shakeTimer = 0.16f;
-            _effectsView.SpawnConfetti(centerPos, 18, unlockedColor);
+            _effectsView.PlayEffect(CarDominoVfxType.ShutterUnlock, centerPos);
             _effectsView.SpawnFloatingText(centerPos, "UNLOCKED!", new Color(1f, 0.882f, 0.302f));
         }
 
@@ -951,7 +1073,7 @@ namespace CarDominoLoop
             _audioController.PlayPowerupOrUnlock();
             _trackView.TriggerBadgeBounce(1.15f);
             Vector3 bp = _simulation.Layout.BadgePosition;
-            _effectsView.SpawnConfetti(bp, 16, CarColorType.Yellow);
+            _effectsView.PlayEffect(CarDominoVfxType.AddSlotSparks, bp);
             _effectsView.SpawnFloatingText(bp + new Vector3(-0.35f, 0.4f, 0.55f), $"TRACK {newMaxCapacity}/{newMaxCapacity}!", new Color(1f, 0.882f, 0.302f));
         }
 
@@ -959,14 +1081,14 @@ namespace CarDominoLoop
         {
             _audioController.PlayPowerupOrUnlock();
             _trackView.TriggerBadgeBounce(0.95f);
-            _effectsView.SpawnConfetti(startPos, 14, color);
+            _effectsView.PlayEffect(CarDominoVfxType.AirLift, startPos);
         }
 
         private void HandleColumnEjected(Vector3 startPos, CarColorType color)
         {
             _audioController.PlayPowerupOrUnlock();
             _trackView.TriggerBadgeBounce(0.95f);
-            _effectsView.SpawnConfetti(startPos, 14, color);
+            _effectsView.PlayEffect(CarDominoVfxType.EjectDust, startPos);
         }
 
         private void HandleBoosterStateChanged()
@@ -986,7 +1108,7 @@ namespace CarDominoLoop
 
         private void HandleLaunchRipple(Vector3 pos, Vector3 unused)
         {
-            _effectsView.SpawnRipple(pos, 0.45f, 1.45f, Color.white);
+            _effectsView.PlayEffect(CarDominoVfxType.LaunchDust, pos);
         }
 
         private void HandleExhaustPuff(Vector3 pos, Vector3 fwd)
@@ -997,15 +1119,21 @@ namespace CarDominoLoop
         private void HandleProgressUpdated(float normalized)
         {
             _uiManager.SetProgress(normalized);
+            UpdateProgressSets();
         }
 
         private void HandleGameWon()
         {
             int currentIdx = gameplayData != null ? GetModedLevelNumber() : 0;
             _clearedLevels.Add(currentIdx);
+            if (gameplayData != null)
+            {
+                gameplayData.MarkLevelCleared(currentIdx);
+                SaveGame();
+            }
             _audioController.PlayWin();
-            _effectsView.SpawnConfetti(new Vector3(-2.4f, 0.5f, 2.2f), 26);
-            _effectsView.SpawnConfetti(new Vector3(2.4f, 0.5f, 2.2f), 26);
+            _effectsView.PlayEffect(CarDominoVfxType.WinFirework, new Vector3(-2.4f, 0.5f, 2.2f));
+            _effectsView.PlayEffect(CarDominoVfxType.WinFirework, new Vector3(2.4f, 0.5f, 2.2f));
 
             if (!_modalScheduled)
             {
@@ -1017,7 +1145,7 @@ namespace CarDominoLoop
         private void HandleGameLost()
         {
             _audioController.PlayLose();
-            _uiManager.ShowLoseModal();
+            _uiManager.ShowLoseModal(!_continueUsed && _adService.IsReady);
         }
 
         private IEnumerator ShowWinModalDelayed(int levelIndex)
@@ -1038,13 +1166,67 @@ namespace CarDominoLoop
         private void HandleUiSoundToggle()
         {
             _audioController.SetSoundEnabled(!_audioController.IsSoundEnabled());
-            _uiManager.UpdateToggleStates(_audioController.IsSoundEnabled(), _audioController.IsHapticsEnabled());
+            RefreshToggleStates();
+        }
+
+        private void HandleUiMusicToggle()
+        {
+            _audioController.SetMusicEnabled(!_audioController.IsMusicEnabled());
+            RefreshToggleStates();
         }
 
         private void HandleUiHapticsToggle()
         {
             _audioController.SetHapticsEnabled(!_audioController.IsHapticsEnabled());
-            _uiManager.UpdateToggleStates(_audioController.IsSoundEnabled(), _audioController.IsHapticsEnabled());
+            RefreshToggleStates();
+        }
+
+        private void UpdateProgressSets()
+        {
+            int carsPerSet = Mathf.Max(1, _simulation.ColumnCapacity);
+            _uiManager.SetProgressCounts(_simulation.ClearedCarsCount / carsPerSet, _simulation.TotalInitialCars / carsPerSet);
+        }
+
+        private void RefreshToggleStates()
+        {
+            _uiManager.UpdateToggleStates(_audioController.IsMusicEnabled(), _audioController.IsSoundEnabled(), _audioController.IsHapticsEnabled());
+        }
+
+        private void HandleUiBoosterCancel()
+        {
+            _simulation.CancelActiveBooster();
+        }
+
+        private void HandleUiContinue()
+        {
+            if (_continueUsed || _simulation.Status != GamePlayStatus.Lost)
+            {
+                return;
+            }
+
+            _adService.ShowRewarded(CONTINUE_AD_PLACEMENT, rewarded =>
+            {
+                if (!rewarded)
+                {
+                    _uiManager.ShowLoseModal(true);
+                    return;
+                }
+
+                _continueUsed = true;
+                _uiManager.ShowBoosterPick(_simulation);
+            });
+        }
+
+        private void HandleUiContinueBoosterPicked(BoosterType booster)
+        {
+            if (!_simulation.ContinueAfterJam(booster))
+            {
+                return;
+            }
+
+            _uiManager.HideAllModals();
+            _uiManager.UpdateBoosterDock(_simulation);
+            _audioController.PlayPowerupOrUnlock();
         }
 
         private void HandleUiNextLevel()

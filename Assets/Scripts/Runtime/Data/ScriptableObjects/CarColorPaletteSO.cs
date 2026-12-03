@@ -79,7 +79,7 @@ namespace CarDominoLoop
             AddSwatch(CarColorType.Purple, "#CA8BFF", "#A64DFF", "#6E22C2", "#E1BDFF");
             AddSwatch(CarColorType.Yellow, "#FFEA75", "#FFD228", "#C99200", "#FFF3B0");
             AddSwatch(CarColorType.Cyan, "#6CF2EE", "#1DD6D1", "#0B9490", "#B0FAF8");
-            AddSwatch(CarColorType.Mystery, "#838EB8", "#5D668A", "#363C57", "#B5BFE3");
+            AddSwatch(CarColorType.Mystery, "#998AC7", "#7566A3", "#4A3D70", "#C7BAED");
             _lookupCache = null;
         }
 

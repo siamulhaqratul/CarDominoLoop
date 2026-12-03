@@ -107,6 +107,8 @@ namespace CarDominoLoop
         public float T;
         public Vector3 StartPos;
         public Vector3 EndPos;
+        public Vector3 StartForward = Vector3.forward;
+        public Vector3 EndForward = Vector3.right;
         public Vector3 Position;
         public Vector3 Forward;
         public float S;
@@ -117,6 +119,10 @@ namespace CarDominoLoop
         public float PuffTimer;
         public float LaunchDelay;
         public int LaunchLinkGroupId = -1;
+        public int SourceLane = -1;
+        public bool IsAirLifted;
+        public float ColumnWaitTimer;
+        public int BlockedColumnIdx = -1;
     }
 
     public class SimExitingCar
@@ -139,20 +145,31 @@ namespace CarDominoLoop
     {
         // =========================== CONSTANTS ===========================
 
+        public const float BASE_TRACK_SPEED = 5.84f;
         private const int MAX_COLUMN_CAPACITY = 5;
-        private const float BASE_TRACK_SPEED = 5.84f;
-        private const float LAUNCH_RATE = 4.2f;
+        private const float TRACK_CAPACITY_SPACING_FILL = 0.85f;
+        private const float LAUNCH_RATE = 3.8f;
         private const float POP_RATE = 4.5f;
-        private const float ENTER_RATE = 4.8f;
-        private const float LAUNCH_YIELD_T = 0.85f;
-        private const float POP_YIELD_T = 0.82f;
+        private const float ENTER_RATE = 4.2f;
+        private const float MERGE_TURN_LEAD = 0.70f;
+        private const float ENTER_TURN_LEAD = 0.45f;
         private const float TRAFFIC_JAM_DURATION = 2.2f;
+        private const float CONTINUE_GRACE_SECONDS = 4f;
+        private const float LINK_LAUNCH_STAGGER = 0.27f;
+        private const float LAUNCH_LANE_RELEASE_T = 0.2f;
+        private const float LANE_HOLD_SECONDS = 0.05f;
+        private const float MERGE_START_T = 0.0001f;
+        private const float SETTLE_SCALE = 1.05f;
+        private const float MERGE_AHEAD_FACTOR = 1.05f;
+        private const float COLUMN_SHIFT_SPEED = 8f;
+        private const float FOLLOW_STOP_GAP_FACTOR = 1.28f;
+        private const float ENTERING_OCCUPY_T = 0.6f;
+        private const float MIN_TRACK_GAP_FACTOR = 1.38f;
+        private const float MIN_TRACK_GAP = 1.6f;
+        private const float MAX_COLUMN_WAIT_SECONDS = 1.5f;
         private const float COMBO_WINDOW = 1.6f;
         private const float PUFF_INTERVAL = 0.075f;
         private const float AUTO_FAST_FORWARD_MULT = 1.5f;
-        private const int AIR_LIFT_UNLOCK_LEVEL = 7;
-        private const int ADD_SLOT_UNLOCK_LEVEL = 14;
-        private const int EJECT_UNLOCK_LEVEL = 22;
         private const int MAX_EXPANDED_TRACK = 7;
         private const int STARTING_BOOSTER_CHARGES = 2;
 
@@ -161,6 +178,7 @@ namespace CarDominoLoop
         private readonly List<SimColumn> _columns = new List<SimColumn>();
         private readonly List<SimQueueLane> _queueLanes = new List<SimQueueLane>();
         private readonly List<SimTrackCar> _trackCars = new List<SimTrackCar>();
+        private readonly List<QueueMemberRef> _launchMembersBuffer = new List<QueueMemberRef>();
         private readonly List<SimExitingCar> _exitingCars = new List<SimExitingCar>();
 
         private RoundedLoopTrack _track;
@@ -192,11 +210,17 @@ namespace CarDominoLoop
         public GamePlayStatus Status => _status;
         public int LevelNumber => _levelNumber;
         public int MaxTrackCapacity => _maxTrackCapacity;
+        public float CapacityTrackOffset => _track != null
+            ? Mathf.Max(_layout.MinTrackGap, (_track.TotalLength / Mathf.Max(1, _maxTrackCapacity)) * TRACK_CAPACITY_SPACING_FILL)
+            : _layout.MinTrackGap;
         public int TotalInitialCars => _totalInitialCars;
         public int ClearedCarsCount => _clearedCarsCount;
+        public int ColumnCapacity => MAX_COLUMN_CAPACITY;
         public int ComboCount => _comboCount;
         public float ProgressNormalized => _totalInitialCars > 0 ? Mathf.Clamp01((float)_clearedCarsCount / _totalInitialCars) : 0f;
         public float SpeedMultiplier => _speedMultiplier;
+        public bool IsTrackPaused => false;
+        public float JamTimer => _jamTimer;
         public bool TutorialDone => _tutorialDone;
         public BoosterType ActiveBooster => _activeBooster;
         public int AirLiftCharges => _airLiftCharges;
@@ -352,17 +376,14 @@ namespace CarDominoLoop
 
         public bool IsBoosterUnlocked(BoosterType booster)
         {
-            switch (booster)
-            {
-                case BoosterType.AnyQueue:
-                    return _levelNumber >= AIR_LIFT_UNLOCK_LEVEL;
-                case BoosterType.AddSlot:
-                    return _levelNumber >= ADD_SLOT_UNLOCK_LEVEL;
-                case BoosterType.EjectCol:
-                    return _levelNumber >= EJECT_UNLOCK_LEVEL;
-                default:
-                    return false;
-            }
+            return _levelNumber >= BoosterConfigSO.GetUnlockLevel(booster);
+        }
+
+        public bool IsAnyBoosterUnlocked()
+        {
+            return IsBoosterUnlocked(BoosterType.AnyQueue)
+                || IsBoosterUnlocked(BoosterType.AddSlot)
+                || IsBoosterUnlocked(BoosterType.EjectCol);
         }
 
         public int GetBoosterCharges(BoosterType booster)
@@ -378,6 +399,22 @@ namespace CarDominoLoop
                 default:
                     return 0;
             }
+        }
+
+        public bool ContinueAfterJam(BoosterType bonusBooster)
+        {
+            if (_status != GamePlayStatus.Lost)
+            {
+                return false;
+            }
+
+            AddBoosterCharge(bonusBooster);
+            _status = GamePlayStatus.Playing;
+            _jamTimer = -CONTINUE_GRACE_SECONDS;
+            _activeBooster = BoosterType.None;
+            OnBadgeChanged?.Invoke();
+            OnBoosterStateChanged?.Invoke();
+            return true;
         }
 
         public void CancelActiveBooster()
@@ -501,6 +538,10 @@ namespace CarDominoLoop
             for (int r = 0; r < lane.Cars.Count; r++)
             {
                 lane.Cars[r].TargetZ = _layout.QueueTopZ - r * _layout.QueueRowStep;
+                if (r >= rowIdx)
+                {
+                    lane.Cars[r].HoldTimer = Mathf.Max(lane.Cars[r].HoldTimer, LANE_HOLD_SECONDS);
+                }
             }
 
             _airLiftCharges--;
@@ -508,7 +549,8 @@ namespace CarDominoLoop
             _tutorialDone = true;
 
             Vector3 startPos = new Vector3(lane.X, 0f, car.Z);
-            _track.Sample(0f, out Vector3 entryPos, out _);
+            float mergeS = (_track.GetBottomSForX(lane.X) + MERGE_TURN_LEAD) % _track.TotalLength;
+            _track.Sample(mergeS, out Vector3 entryPos, out Vector3 entryFwd);
 
             _trackCars.Add(new SimTrackCar
             {
@@ -520,13 +562,18 @@ namespace CarDominoLoop
                 T = 0f,
                 StartPos = startPos,
                 EndPos = entryPos,
+                StartForward = Vector3.forward,
+                EndForward = entryFwd,
+                TargetS = mergeS,
                 Position = startPos,
                 Forward = Vector3.forward,
-                S = 0f,
-                PrevS = 0f,
+                S = mergeS,
+                PrevS = mergeS,
                 Speed = BASE_TRACK_SPEED,
                 TargetCol = -1,
-                PuffTimer = 0f
+                PuffTimer = 0f,
+                SourceLane = laneIdx,
+                IsAirLifted = true
             });
 
             OnAirLifted?.Invoke(startPos, car.Color);
@@ -569,7 +616,7 @@ namespace CarDominoLoop
             _activeBooster = BoosterType.None;
 
             float targetS = _track.GetBottomSForX(col.X);
-            _track.Sample(targetS, out Vector3 endPt, out _);
+            _track.Sample(targetS, out Vector3 endPt, out Vector3 endFwd);
             Vector3 startPos = new Vector3(col.X, 0f, popped.Z);
 
             _trackCars.Add(new SimTrackCar
@@ -582,6 +629,8 @@ namespace CarDominoLoop
                 T = 0f,
                 StartPos = startPos,
                 EndPos = endPt,
+                StartForward = Vector3.back,
+                EndForward = endFwd,
                 TargetS = targetS,
                 Position = startPos,
                 Forward = Vector3.back,
@@ -600,7 +649,9 @@ namespace CarDominoLoop
 
         public bool CanLaunchGroup(int laneIndex, out string blockReason, out List<QueueMemberRef> members)
         {
-            members = new List<QueueMemberRef>();
+            // Reused buffer: callers must consume the list before the next CanLaunchGroup call
+            members = _launchMembersBuffer;
+            members.Clear();
             blockReason = string.Empty;
 
             if (laneIndex < 0 || laneIndex >= _queueLanes.Count)
@@ -722,15 +773,15 @@ namespace CarDominoLoop
             }
 
             _tutorialDone = true;
+            members = new List<QueueMemberRef>(members);
             members.Sort((a, b) =>
             {
                 int rowCmp = a.RowIndex.CompareTo(b.RowIndex);
-                return rowCmp != 0 ? rowCmp : a.LaneIndex.CompareTo(b.LaneIndex);
+                return rowCmp != 0 ? rowCmp : b.LaneIndex.CompareTo(a.LaneIndex);
             });
 
             bool isLinked = members.Count > 1;
             int launchGroupId = isLinked ? members[0].Car.LinkGroupId : -1;
-            _track.Sample(0f, out Vector3 entryPos, out _);
 
             List<QueueMemberRef> removalOrder = new List<QueueMemberRef>(members);
             removalOrder.Sort((a, b) =>
@@ -742,7 +793,7 @@ namespace CarDominoLoop
             Dictionary<int, float> memberDelayByCarId = new Dictionary<int, float>(members.Count);
             for (int idx = 0; idx < members.Count; idx++)
             {
-                memberDelayByCarId[members[idx].Car.Id] = idx * 0.14f;
+                memberDelayByCarId[members[idx].Car.Id] = idx * LINK_LAUNCH_STAGGER;
             }
 
             for (int i = 0; i < removalOrder.Count; i++)
@@ -754,9 +805,9 @@ namespace CarDominoLoop
                 for (int r = 0; r < lObj.Cars.Count; r++)
                 {
                     lObj.Cars[r].TargetZ = _layout.QueueTopZ - r * _layout.QueueRowStep;
-                    if (r >= m.RowIndex && hold > 0f)
+                    if (r >= m.RowIndex)
                     {
-                        lObj.Cars[r].HoldTimer = Mathf.Max(lObj.Cars[r].HoldTimer, hold);
+                        lObj.Cars[r].HoldTimer = Mathf.Max(lObj.Cars[r].HoldTimer, Mathf.Max(hold, LANE_HOLD_SECONDS));
                     }
                 }
             }
@@ -767,7 +818,9 @@ namespace CarDominoLoop
                 float startX = _queueLanes[m.LaneIndex].X;
                 float startZ = m.Car.Z;
                 Vector3 startPos = new Vector3(startX, 0f, startZ);
-                float launchDelay = idx * 0.14f;
+                float mergeS = (_track.GetBottomSForX(startX) + MERGE_TURN_LEAD) % _track.TotalLength;
+                _track.Sample(mergeS, out Vector3 entryPos, out Vector3 entryFwd);
+                float launchDelay = idx * LINK_LAUNCH_STAGGER;
 
                 if (launchDelay <= 0f)
                 {
@@ -784,12 +837,16 @@ namespace CarDominoLoop
                     T = 0f,
                     LaunchDelay = launchDelay,
                     LaunchLinkGroupId = launchGroupId,
+                    SourceLane = m.LaneIndex,
                     StartPos = startPos,
                     EndPos = entryPos,
+                    StartForward = Vector3.forward,
+                    EndForward = entryFwd,
+                    TargetS = mergeS,
                     Position = startPos,
                     Forward = Vector3.forward,
-                    S = 0f,
-                    PrevS = 0f,
+                    S = mergeS,
+                    PrevS = mergeS,
                     Speed = BASE_TRACK_SPEED,
                     TargetCol = -1,
                     PuffTimer = 0f
@@ -803,19 +860,52 @@ namespace CarDominoLoop
 
         public int FindTargetColumnForColor(CarColorType color)
         {
-            // 1. Unlock matching shuttered column first
-            for (int i = 0; i < _columns.Count; i++)
+            return FindTargetColumnForColor(color, -1f);
+        }
+
+        private int FindTargetColumnForColor(CarColorType color, float carPrevS)
+        {
+            bool hasMatchingLane = false;
+            int bestShutter = -1;
+            int fallbackShutter = -1;
+
+            // 1. Unlock matching shuttered column first (preferring first reachable ahead on top straight)
+            for (int i = _columns.Count - 1; i >= 0; i--)
             {
                 SimColumn col = _columns[i];
-                if (col.HasShutter && col.ShutterColor.Value == color && !col.IsTargeted)
+                if (col.HasShutter && col.ShutterColor.Value == color)
                 {
-                    return i;
+                    hasMatchingLane = true;
+                    if (!col.IsTargeted)
+                    {
+                        if (fallbackShutter == -1)
+                        {
+                            fallbackShutter = i;
+                        }
+
+                        if (carPrevS < 0f || _track.GetTopSForX(col.X) + 0.35f >= carPrevS)
+                        {
+                            bestShutter = i;
+                            break;
+                        }
+                    }
                 }
             }
 
-            // 2. Match open columns with same top or incoming color (anti-split)
-            bool hasMatchingLane = false;
-            for (int i = 0; i < _columns.Count; i++)
+            if (bestShutter != -1)
+            {
+                return bestShutter;
+            }
+
+            if (fallbackShutter != -1)
+            {
+                return fallbackShutter;
+            }
+
+            // 2. Match open columns with same top or incoming color (anti-split, preferring first reachable ahead)
+            int bestMatch = -1;
+            int fallbackMatch = -1;
+            for (int i = _columns.Count - 1; i >= 0; i--)
             {
                 SimColumn col = _columns[i];
                 if (col.HasShutter)
@@ -830,9 +920,28 @@ namespace CarDominoLoop
                     hasMatchingLane = true;
                     if (!col.IsTargeted)
                     {
-                        return i;
+                        if (fallbackMatch == -1)
+                        {
+                            fallbackMatch = i;
+                        }
+
+                        if (carPrevS < 0f || _track.GetTopSForX(col.X) + 0.35f >= carPrevS)
+                        {
+                            bestMatch = i;
+                            break;
+                        }
                     }
                 }
+            }
+
+            if (bestMatch != -1)
+            {
+                return bestMatch;
+            }
+
+            if (fallbackMatch != -1)
+            {
+                return fallbackMatch;
             }
 
             if (hasMatchingLane)
@@ -851,6 +960,36 @@ namespace CarDominoLoop
             }
 
             return -1;
+        }
+
+        private int FindBusyMatchingColumnForColor(CarColorType color, float carPrevS)
+        {
+            int best = -1;
+            int fallback = -1;
+            for (int i = _columns.Count - 1; i >= 0; i--)
+            {
+                SimColumn col = _columns[i];
+                if (!col.IsTargeted || col.TargetedColor != color)
+                {
+                    continue;
+                }
+
+                if (!col.HasShutter || col.ShutterColor.Value == color)
+                {
+                    if (fallback == -1)
+                    {
+                        fallback = i;
+                    }
+
+                    if (_track.GetTopSForX(col.X) + 0.35f >= carPrevS)
+                    {
+                        best = i;
+                        break;
+                    }
+                }
+            }
+
+            return best != -1 ? best : fallback;
         }
 
         public void Step(float rawDt)
@@ -899,7 +1038,7 @@ namespace CarDominoLoop
                 for (int r = 0; r < col.Cars.Count; r++)
                 {
                     SimParkedCar car = col.Cars[r];
-                    car.Z += (car.TargetZ - car.Z) * lerpFactor;
+                    car.Z = Mathf.MoveTowards(car.Z, car.TargetZ, COLUMN_SHIFT_SPEED * dt);
                     car.Scale += (1f - car.Scale) * Mathf.Min(1f, dt * 12f);
                     if (car.RevealFlash > 0f)
                     {
@@ -961,38 +1100,62 @@ namespace CarDominoLoop
                         OnLaunchRipple?.Invoke(tc.StartPos, Vector3.one);
                     }
 
-                    tc.T += dt * LAUNCH_RATE;
-
-                    if (tc.T >= LAUNCH_YIELD_T && !IsTrackSpotClear(0f, minGap * 0.96f, tc, totalLen))
+                    if (tc.T <= 0f && !CanStartLaunch(tc, totalLen, minGap))
                     {
-                        tc.T = LAUNCH_YIELD_T;
+                        HoldLane(tc.SourceLane);
+                        continue;
+                    }
+
+                    tc.T += dt * LAUNCH_RATE;
+                    if (tc.T < LAUNCH_LANE_RELEASE_T)
+                    {
+                        HoldLane(tc.SourceLane);
                     }
 
                     float u = Mathf.Min(1f, tc.T);
-                    float ease = 1f - Mathf.Pow(1f - u, 3f);
-                    tc.Position = Vector3.Lerp(tc.StartPos, tc.EndPos, ease);
-                    tc.Forward = Vector3.Slerp(Vector3.forward, Vector3.right, ease).normalized;
+                    float curveT = 0.80f * u + 0.20f * u * u;
+                    float leg = Mathf.Max(0.35f, Vector3.Distance(tc.StartPos, tc.EndPos) * 0.42f);
+                    EvaluateCubicBezier(
+                        tc.StartPos,
+                        tc.StartPos + tc.StartForward * leg,
+                        tc.EndPos - tc.EndForward * leg,
+                        tc.EndPos,
+                        curveT,
+                        out Vector3 bezPos,
+                        out Vector3 bezTan);
+                    tc.Position = bezPos;
+                    tc.Forward = bezTan;
 
                     if (u >= 1f)
                     {
                         tc.Phase = CarTransitPhase.Looping;
-                        tc.S = 0f;
-                        tc.PrevS = 0f;
+                        tc.S = tc.TargetS;
+                        tc.PrevS = tc.TargetS;
                         RevealMysteryCar(tc);
                     }
                 }
                 else if (tc.Phase == CarTransitPhase.Popping)
                 {
-                    tc.T += dt * POP_RATE;
-                    if (tc.T >= POP_YIELD_T && !IsTrackSpotClear(tc.TargetS, minGap * 0.94f, tc, totalLen))
+                    if (tc.T <= 0f && !IsMergeSpotClear(tc.TargetS, minGap, minGap + BASE_TRACK_SPEED / POP_RATE, tc, totalLen))
                     {
-                        tc.T = POP_YIELD_T;
+                        continue;
                     }
 
+                    tc.T += dt * POP_RATE;
+
                     float u = Mathf.Min(1f, tc.T);
-                    float ease = 1f - Mathf.Pow(1f - u, 2f);
-                    tc.Position = Vector3.Lerp(tc.StartPos, tc.EndPos, ease);
-                    tc.Forward = Vector3.Slerp(Vector3.back, Vector3.right, ease).normalized;
+                    float curveT = 1.35f * u - 0.35f * u * u;
+                    float leg = Mathf.Max(0.35f, Vector3.Distance(tc.StartPos, tc.EndPos) * 0.45f);
+                    EvaluateCubicBezier(
+                        tc.StartPos,
+                        tc.StartPos + tc.StartForward * leg,
+                        tc.EndPos - tc.EndForward * leg,
+                        tc.EndPos,
+                        curveT,
+                        out Vector3 bezPos,
+                        out Vector3 bezTan);
+                    tc.Position = bezPos;
+                    tc.Forward = bezTan;
 
                     if (u >= 1f)
                     {
@@ -1006,15 +1169,21 @@ namespace CarDominoLoop
                 {
                     float forwardGap = GetForwardGap(tc, totalLen);
                     float backwardGap = GetBackwardGap(tc, totalLen);
+                    float desiredGap = CapacityTrackOffset;
 
                     float speedFactor = 1f;
                     if (forwardGap < minGap)
                     {
-                        speedFactor = Mathf.Max(0.12f, (forwardGap - minGap * 0.68f) / (minGap * 0.32f));
+                        float stopGap = Mathf.Min(minGap - 0.05f, _layout.CarLength * FOLLOW_STOP_GAP_FACTOR);
+                        speedFactor = Mathf.Clamp01((forwardGap - stopGap) / Mathf.Max(0.01f, minGap - stopGap));
                     }
-                    else if (backwardGap < minGap * 0.92f && forwardGap > minGap * 1.35f)
+                    else if (forwardGap < desiredGap)
                     {
-                        speedFactor = 1.22f;
+                        speedFactor = Mathf.Lerp(0.76f, 1f, Mathf.InverseLerp(minGap, desiredGap, forwardGap));
+                    }
+                    else if (backwardGap < desiredGap * 0.88f && forwardGap > desiredGap * 1.15f && forwardGap > minGap * 1.35f)
+                    {
+                        speedFactor = 1.20f;
                     }
 
                     tc.PrevS = tc.S;
@@ -1023,23 +1192,119 @@ namespace CarDominoLoop
                     tc.Position = samplePos;
                     tc.Forward = sampleFwd;
 
-                    if (tc.S >= _track.TopStartS - 0.35f && tc.S <= _track.TopEndS + 0.35f)
+                    bool inTopRange = tc.S >= tc.PrevS
+                        ? (tc.S >= _track.TopStartS - 0.85f && tc.PrevS <= _track.TopEndS + 0.35f)
+                        : (tc.PrevS <= _track.TopEndS + 0.35f || tc.S >= _track.TopStartS - 0.85f);
+
+                    if (!inTopRange)
                     {
-                        int colIdx = FindTargetColumnForColor(tc.Color);
+                        tc.ColumnWaitTimer = 0f;
+                        tc.BlockedColumnIdx = -1;
+                    }
+                    else
+                    {
+                        int colIdx = FindTargetColumnForColor(tc.Color, tc.PrevS);
                         if (colIdx != -1)
                         {
                             SimColumn col = _columns[colIdx];
-                            float triggerS = _track.GetTopSForX(col.X);
-                            bool passed = (tc.PrevS <= triggerS && tc.S >= triggerS) || Mathf.Abs(tc.Position.x - col.X) < 0.35f;
+                            float colTopS = _track.GetTopSForX(col.X);
+                            float triggerS = Mathf.Max(_track.TopStartS - 0.25f, colTopS - ENTER_TURN_LEAD);
+                            bool crossedTrigger = tc.S >= tc.PrevS
+                                ? (tc.PrevS <= triggerS && tc.S >= triggerS)
+                                : (tc.PrevS <= triggerS || tc.S >= triggerS);
+                            bool passed = crossedTrigger || (tc.S >= triggerS && tc.S <= colTopS + 0.35f);
+
                             if (passed)
                             {
-                                col.IsTargeted = true;
-                                col.TargetedColor = tc.Color;
-                                tc.Phase = CarTransitPhase.Entering;
-                                tc.TargetCol = colIdx;
-                                tc.T = 0f;
-                                tc.StartPos = tc.Position;
-                                tc.EndPos = new Vector3(col.X, 0f, _layout.ColTopZ);
+                                if (CanBeginColumnEntry(col, tc, totalLen, minGap))
+                                {
+                                    BeginColumnPush(col);
+                                    col.IsTargeted = true;
+                                    col.TargetedColor = tc.Color;
+                                    tc.Phase = CarTransitPhase.Entering;
+                                    tc.TargetCol = colIdx;
+                                    tc.T = 0f;
+                                    tc.ColumnWaitTimer = 0f;
+                                    tc.BlockedColumnIdx = -1;
+                                    tc.StartPos = tc.Position;
+                                    tc.EndPos = new Vector3(col.X, 0f, _layout.ColTopZ);
+                                    tc.StartForward = tc.Forward;
+                                    tc.EndForward = Vector3.back;
+                                }
+                                else if (tc.BlockedColumnIdx != colIdx)
+                                {
+                                    bool stalledBlocker = HasStalledPopBlocker(col, tc, totalLen, minGap);
+                                    if (stalledBlocker)
+                                    {
+                                        tc.ColumnWaitTimer += dt;
+                                    }
+                                    else
+                                    {
+                                        tc.ColumnWaitTimer = 0f;
+                                    }
+
+                                    if (tc.ColumnWaitTimer < MAX_COLUMN_WAIT_SECONDS)
+                                    {
+                                        float maxHoldS = colTopS + 0.35f;
+                                        if (tc.S > maxHoldS)
+                                        {
+                                            tc.S = tc.PrevS <= maxHoldS ? maxHoldS : tc.PrevS;
+                                        }
+                                        else
+                                        {
+                                            tc.S = Mathf.Lerp(tc.PrevS, tc.S, 0.35f);
+                                        }
+
+                                        _track.Sample(tc.S, out Vector3 holdPos, out Vector3 holdFwd);
+                                        tc.Position = holdPos;
+                                        tc.Forward = holdFwd;
+                                    }
+                                    else
+                                    {
+                                        tc.BlockedColumnIdx = colIdx;
+                                        tc.ColumnWaitTimer = 0f;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            int busyColIdx = FindBusyMatchingColumnForColor(tc.Color, tc.PrevS);
+                            if (busyColIdx != -1 && tc.BlockedColumnIdx != busyColIdx)
+                            {
+                                SimColumn busyCol = _columns[busyColIdx];
+                                float colTopS = _track.GetTopSForX(busyCol.X);
+                                float triggerS = Mathf.Max(_track.TopStartS - 0.25f, colTopS - ENTER_TURN_LEAD);
+                                bool crossedTrigger = tc.S >= tc.PrevS
+                                    ? (tc.PrevS <= triggerS && tc.S >= triggerS)
+                                    : (tc.PrevS <= triggerS || tc.S >= triggerS);
+                                bool passed = crossedTrigger || (tc.S >= triggerS && tc.S <= colTopS + 0.35f);
+
+                                if (passed)
+                                {
+                                    tc.ColumnWaitTimer += dt;
+                                    if (tc.ColumnWaitTimer < MAX_COLUMN_WAIT_SECONDS)
+                                    {
+                                        float maxHoldS = colTopS + 0.35f;
+                                        if (tc.S > maxHoldS)
+                                        {
+                                            tc.S = tc.PrevS <= maxHoldS ? maxHoldS : tc.PrevS;
+                                        }
+                                        else
+                                        {
+                                            tc.S = Mathf.Lerp(tc.PrevS, tc.S, 0.35f);
+                                        }
+
+                                        _track.Sample(tc.S, out Vector3 holdPos, out Vector3 holdFwd);
+                                        tc.Position = holdPos;
+                                        tc.Forward = holdFwd;
+                                    }
+                                    else
+                                    {
+                                        tc.BlockedColumnIdx = busyColIdx;
+                                        tc.ColumnWaitTimer = 0f;
+                                    }
+                                }
                             }
                         }
                     }
@@ -1048,9 +1313,18 @@ namespace CarDominoLoop
                 {
                     tc.T += dt * ENTER_RATE;
                     float u = Mathf.Min(1f, tc.T);
-                    float ease = 1f - Mathf.Pow(1f - u, 2f);
-                    tc.Position = Vector3.Lerp(tc.StartPos, tc.EndPos, ease);
-                    tc.Forward = Vector3.back;
+                    float curveT = 1.25f * u - 0.25f * u * u;
+                    float leg = Mathf.Max(0.35f, Vector3.Distance(tc.StartPos, tc.EndPos) * 0.46f);
+                    EvaluateCubicBezier(
+                        tc.StartPos,
+                        tc.StartPos + tc.StartForward * leg,
+                        tc.EndPos - tc.EndForward * leg,
+                        tc.EndPos,
+                        curveT,
+                        out Vector3 bezPos,
+                        out Vector3 bezTan);
+                    tc.Position = bezPos;
+                    tc.Forward = bezTan;
 
                     if (u >= 1f)
                     {
@@ -1158,8 +1432,8 @@ namespace CarDominoLoop
                 QueueCarLength = queueCarL,
                 QueueRowStep = queueRowStep,
                 MaxQueueDepth = maxQueueDepth,
-                MinTrackGap = Mathf.Max(carL * 1.24f, 1.38f),
-                BadgePosition = new Vector3(roadCX + roadW * 0.5f - 0.1f, 0.35f, roadCZ - roadH * 0.5f - 0.15f)
+                MinTrackGap = Mathf.Max(carL * MIN_TRACK_GAP_FACTOR, MIN_TRACK_GAP),
+                BadgePosition = new Vector3(roadCX + roadW * 0.5f + 0.15f, 0.045f, roadCZ - roadH * 0.5f - roadThickness * 0.5f - 0.25f)
             };
 
             _track = new RoundedLoopTrack(roadCX, roadCZ, roadW, roadH, roadRadius);
@@ -1271,9 +1545,9 @@ namespace CarDominoLoop
                 Id = tc.Id,
                 Color = tc.Color,
                 IsMystery = false,
-                Z = _layout.ColTopZ + _layout.RowStep * 0.45f,
+                Z = tc.Position.z,
                 TargetZ = _layout.ColTopZ,
-                Scale = 1.16f
+                Scale = SETTLE_SCALE
             });
 
             _comboCount++;
@@ -1429,6 +1703,22 @@ namespace CarDominoLoop
             _jamTimer = 0f;
         }
 
+        private void AddBoosterCharge(BoosterType booster)
+        {
+            switch (booster)
+            {
+                case BoosterType.AnyQueue:
+                    _airLiftCharges++;
+                    break;
+                case BoosterType.AddSlot:
+                    _addSlotCharges++;
+                    break;
+                case BoosterType.EjectCol:
+                    _ejectCharges++;
+                    break;
+            }
+        }
+
         private bool IsQueueEmpty()
         {
             for (int l = 0; l < _queueLanes.Count; l++)
@@ -1455,19 +1745,41 @@ namespace CarDominoLoop
             return false;
         }
 
-        private bool IsTrackSpotClear(float targetS, float requiredGap, SimTrackCar excludeCar, float totalLen)
+        private static bool TryGetOccupiedS(SimTrackCar car, out float occupiedS)
+        {
+            switch (car.Phase)
+            {
+                case CarTransitPhase.Looping:
+                    occupiedS = car.S;
+                    return true;
+                case CarTransitPhase.Popping when car.T > 0f:
+                    occupiedS = car.TargetS;
+                    return true;
+                case CarTransitPhase.Launching when car.T > 0f:
+                    occupiedS = car.TargetS;
+                    return true;
+                case CarTransitPhase.Entering when car.T < ENTERING_OCCUPY_T:
+                    occupiedS = car.S;
+                    return true;
+                default:
+                    occupiedS = 0f;
+                    return false;
+            }
+        }
+
+        private bool IsMergeSpotClear(float targetS, float aheadGap, float behindGap, SimTrackCar excludeCar, float totalLen)
         {
             for (int i = 0; i < _trackCars.Count; i++)
             {
                 SimTrackCar other = _trackCars[i];
-                if (other == excludeCar || other.Phase != CarTransitPhase.Looping)
+                if (other == excludeCar || !TryGetOccupiedS(other, out float otherS))
                 {
                     continue;
                 }
 
-                float rawDiff = Mathf.Abs(other.S - targetS);
-                float circDist = Mathf.Min(rawDiff, totalLen - rawDiff);
-                if (circDist < requiredGap)
+                float ahead = (otherS - targetS + totalLen) % totalLen;
+                float behind = (targetS - otherS + totalLen) % totalLen;
+                if (ahead < aheadGap || behind < behindGap)
                 {
                     return false;
                 }
@@ -1476,18 +1788,138 @@ namespace CarDominoLoop
             return true;
         }
 
+        private bool CanStartLaunch(SimTrackCar car, float totalLen, float minGap)
+        {
+            for (int i = 0; i < _trackCars.Count; i++)
+            {
+                SimTrackCar other = _trackCars[i];
+                if (other == car || other.Phase != CarTransitPhase.Launching || other.SourceLane != car.SourceLane)
+                {
+                    continue;
+                }
+
+                bool otherAheadAndWaiting = other.T <= 0f && other.StartPos.z > car.StartPos.z;
+                bool otherInFlight = other.T > 0f && other.T < 1f;
+                if (otherAheadAndWaiting || otherInFlight)
+                {
+                    return false;
+                }
+            }
+
+            float aheadGap = minGap * MERGE_AHEAD_FACTOR;
+            float behindGap = minGap + BASE_TRACK_SPEED / LAUNCH_RATE;
+            return IsMergeSpotClear(car.TargetS, aheadGap, behindGap, car, totalLen);
+        }
+
+        private bool CanBeginColumnEntry(SimColumn col, SimTrackCar enteringCar, float totalLen, float minGap)
+        {
+            if (col.Cars.Count < MAX_COLUMN_CAPACITY)
+            {
+                return true;
+            }
+
+            float popTargetS = _track.GetBottomSForX(col.X);
+            return IsMergeSpotClear(popTargetS, minGap * 0.95f, minGap * 1.60f, enteringCar, totalLen);
+        }
+
+        private bool HasStalledPopBlocker(SimColumn col, SimTrackCar enteringCar, float totalLen, float minGap)
+        {
+            float popTargetS = _track.GetBottomSForX(col.X);
+            float aheadGap = minGap * 0.95f;
+            float behindGap = minGap * 1.60f;
+
+            for (int i = 0; i < _trackCars.Count; i++)
+            {
+                SimTrackCar other = _trackCars[i];
+                if (other == enteringCar || !TryGetOccupiedS(other, out float otherS))
+                {
+                    continue;
+                }
+
+                float ahead = (otherS - popTargetS + totalLen) % totalLen;
+                float behind = (popTargetS - otherS + totalLen) % totalLen;
+                if (ahead < aheadGap || behind < behindGap)
+                {
+                    if (other.Phase == CarTransitPhase.Looping && GetForwardGap(other, totalLen) < minGap)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void BeginColumnPush(SimColumn col)
+        {
+            if (col.Cars.Count >= MAX_COLUMN_CAPACITY)
+            {
+                int lastIdx = col.Cars.Count - 1;
+                SimParkedCar popped = col.Cars[lastIdx];
+                col.Cars.RemoveAt(lastIdx);
+
+                float targetS = _track.GetBottomSForX(col.X);
+                _track.Sample(targetS, out Vector3 endPt, out Vector3 endFwd);
+                Vector3 startPos = new Vector3(col.X, 0f, popped.Z);
+                SimTrackCar poppedTrack = new SimTrackCar
+                {
+                    Id = popped.Id,
+                    Color = popped.Color,
+                    IsMystery = popped.IsMystery,
+                    RevealFlash = 0f,
+                    Phase = CarTransitPhase.Popping,
+                    T = MERGE_START_T,
+                    StartPos = startPos,
+                    EndPos = endPt,
+                    StartForward = Vector3.back,
+                    EndForward = endFwd,
+                    TargetS = targetS,
+                    Position = startPos,
+                    Forward = Vector3.back,
+                    S = targetS,
+                    PrevS = targetS,
+                    Speed = BASE_TRACK_SPEED,
+                    TargetCol = -1,
+                    PuffTimer = 0f
+                };
+
+                _trackCars.Add(poppedTrack);
+                OnPoppedOut?.Invoke(poppedTrack);
+                OnBadgeChanged?.Invoke();
+            }
+
+            for (int r = 0; r < col.Cars.Count; r++)
+            {
+                col.Cars[r].TargetZ = _layout.ColTopZ - (r + 1) * _layout.RowStep;
+            }
+        }
+
+        private void HoldLane(int laneIndex)
+        {
+            if (laneIndex < 0 || laneIndex >= _queueLanes.Count)
+            {
+                return;
+            }
+
+            List<SimQueueCar> cars = _queueLanes[laneIndex].Cars;
+            for (int r = 0; r < cars.Count; r++)
+            {
+                cars[r].HoldTimer = Mathf.Max(cars[r].HoldTimer, LANE_HOLD_SECONDS);
+            }
+        }
+
         private float GetForwardGap(SimTrackCar car, float totalLen)
         {
             float minForward = totalLen;
             for (int i = 0; i < _trackCars.Count; i++)
             {
                 SimTrackCar other = _trackCars[i];
-                if (other == car || other.Phase != CarTransitPhase.Looping)
+                if (other == car || !TryGetOccupiedS(other, out float otherS))
                 {
                     continue;
                 }
 
-                float d = (other.S - car.S + totalLen) % totalLen;
+                float d = (otherS - car.S + totalLen) % totalLen;
                 if (d > 0.001f && d < minForward)
                 {
                     minForward = d;
@@ -1516,6 +1948,37 @@ namespace CarDominoLoop
             }
 
             return minBack;
+        }
+
+        private bool HasActiveColumnEntry()
+        {
+            for (int i = 0; i < _trackCars.Count; i++)
+            {
+                SimTrackCar car = _trackCars[i];
+                if (car.Phase == CarTransitPhase.Entering && car.T < ENTERING_OCCUPY_T)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void EvaluateCubicBezier(
+            Vector3 p0,
+            Vector3 p1,
+            Vector3 p2,
+            Vector3 p3,
+            float t,
+            out Vector3 pos,
+            out Vector3 tangent)
+        {
+            float u = 1f - t;
+            float uu = u * u;
+            float tt = t * t;
+            pos = uu * u * p0 + 3f * uu * t * p1 + 3f * u * tt * p2 + tt * t * p3;
+            Vector3 d = 3f * uu * (p1 - p0) + 6f * u * t * (p2 - p1) + 3f * tt * (p3 - p2);
+            tangent = d.sqrMagnitude > 0.0001f ? d.normalized : (p3 - p0).normalized;
         }
 
         private static bool AllMatch(List<SimParkedCar> cars)
